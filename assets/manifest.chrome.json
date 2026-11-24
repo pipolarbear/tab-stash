@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
+  "version": "3.5.1",
+  "description": "__MSG_extensionDescription__",
+  "homepage_url": "https://github.com/pipolarbear/tab-stash",
+  "minimum_chrome_version": "127",
+  "icons": {
+    "16": "icons/logo-16.png",
+    "32": "icons/logo-32.png",
+    "48": "icons/logo-48.png",
+    "64": "icons/logo-64.png",
+    "96": "icons/logo-96.png",
+    "128": "icons/logo-128.png"
+  },
+  "permissions": [
+    "tabs",
+    "bookmarks",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "alarms",
+    "sidePanel",
+    "tabGroups"
+  ],
+  "background": {
+    "service_worker": "index.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "__MSG_extensionName__",
+    "default_icon": {
+      "16": "icons/logo-16.png",
+      "32": "icons/logo-32.png",
+      "64": "icons/logo-64.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+T",
+        "mac": "MacCtrl+Shift+T"
+      }
+    },
+    "open-side-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "MacCtrl+Shift+S"
+      },
+      "description": "__MSG_openSidePanelCommandDescription__"
+    }
+  }
+}

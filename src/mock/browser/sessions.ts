@@ -1,6 +1,7 @@
 import type {Sessions, Tabs as T, Windows as W} from "webextension-polyfill";
 
 import * as events from "../events.js";
+import {isChrome} from "./mode.js";
 import type {State} from "./tabs-and-windows.js";
 import tabs_and_windows from "./tabs-and-windows.js";
 
@@ -98,7 +99,8 @@ export default (() => {
     sessions: new MockSessions(tabs_and_windows.state),
     reset() {
       exports.sessions = new MockSessions(tabs_and_windows.state);
-      (<any>globalThis).browser.sessions = exports.sessions;
+      if (isChrome()) delete (<any>globalThis).browser.sessions;
+      else (<any>globalThis).browser.sessions = exports.sessions;
     },
   };
 

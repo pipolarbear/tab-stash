@@ -3,18 +3,25 @@ import {resolve} from "path";
 import vue from "@vitejs/plugin-vue";
 import {type UserConfig} from "vite";
 
-const rel = (p: string) => resolve(__dirname, p);
+const rel = (p: string) => resolve(import.meta.dirname, p);
 
 const prod = process.env.NODE_ENV === "production";
+const browser = process.env.BROWSER ?? "firefox";
+const outDir = process.env.DIST_DIR ?? rel("dist");
 
 // https://vitejs.dev/config/
 export default {
   root: "src",
-  publicDir: "assets",
+  publicDir: false,
 
   clearScreen: false,
 
   plugins: [vue({isProduction: prod})],
+
+  define: {
+    // Compile-time browser target, used by src/platform to select the adapter.
+    __BROWSER__: JSON.stringify(browser),
+  },
 
   resolve: {
     // Disable extension resolution since it's not what ES modules do
@@ -22,7 +29,7 @@ export default {
   },
 
   build: {
-    outDir: rel("dist"),
+    outDir,
     emptyOutDir: false,
 
     // We don't emit source maps in production to reduce build size, and because

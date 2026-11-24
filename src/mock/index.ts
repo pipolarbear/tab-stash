@@ -4,6 +4,8 @@
 
 import type {RootHookObject} from "mocha";
 
+import {setMockBrowser} from "./browser/mode.js";
+
 // Setup globals before importing, so that webextension-polyfill etc. see what
 // they expect.
 (<any>globalThis).mock = {
@@ -38,6 +40,8 @@ const mock_browser = await import("./browser/index.js");
 // each test.
 export const mochaHooks: RootHookObject = {
   beforeEach() {
+    // Each test starts in Firefox mode; setupModelTestEnv() can switch it.
+    setMockBrowser("firefox");
     (<any>globalThis).indexedDB = new IDBFactory();
     events.beforeTest();
     mock_browser.i18n.reset();

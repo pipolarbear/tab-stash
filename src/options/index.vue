@@ -57,11 +57,11 @@
           {{ $t("and") }}
           <select id="browser_action_show" v-model="sync.browser_action_show">
             <option
-              v-if="model.hasSidebar()"
+              v-if="model.hasSideUi()"
               :disabled="!model.canBrowserActionShow('sidebar')"
               value="sidebar"
             >
-              {{ $t("showInSidebar") }}
+              {{ showInSideText }}
             </option>
             <option :disabled="!model.canBrowserActionShow('tab')" value="tab">
               {{ $t("showInTab") }}
@@ -84,9 +84,9 @@
     </section>
 
     <section>
-      <label>{{ $t("whenStashingFromMenu") }}</label>
+      <label>{{ whenStashingFromMenuText }}</label>
       <ul>
-        <li v-if="model.hasSidebar()">
+        <li v-if="model.hasSideUi()">
           <label for="open_stash_in_sidebar">
             <input
               type="radio"
@@ -95,7 +95,7 @@
               v-model="sync.open_stash_in"
               value="sidebar"
             />
-            {{ $t("showStashInSidebar") }}
+            {{ showStashInSideText }}
           </label>
         </li>
         <li>
@@ -253,7 +253,7 @@
 
     <h4>{{ $t("tabMemoryTitle") }}</h4>
 
-    <section>
+    <section v-if="supportsTabHiding">
       <label>{{ $t("onceTabStashed") }}</label>
       <ul>
         <li>
@@ -396,6 +396,19 @@
       </ul>
     </section>
 
+    <section v-else>
+      <label>{{ $t("onceTabStashed") }}</label>
+      <ul>
+        <li>
+          <label>
+            <input type="radio" checked disabled />
+            {{ $t("closeTabImmediately") }}
+          </label>
+        </li>
+      </ul>
+      <p class="status-text note">{{ $t("tabHidingUnsupported") }}</p>
+    </section>
+
     <section>
       <label>{{ $t("whenOpeningFromStash") }}</label>
       <ul>
@@ -471,6 +484,12 @@ import {
 } from "vue";
 
 import * as Options from "../model/options.js";
+import {platform} from "../platform/index.js";
+import {
+  showInSideUiLabel,
+  showStashInSideUiLabel,
+  whenStashingFromMenuLabel,
+} from "../ui/platform-strings.js";
 import {required, $t} from "../util/index.js";
 import {logErrorsFrom} from "../util/oops.js";
 
@@ -521,6 +540,22 @@ export default defineComponent({
   computed: {
     showCrashReport(): boolean {
       return this.model.showCrashReport.value;
+    },
+
+    showInSideText(): string {
+      return showInSideUiLabel();
+    },
+
+    showStashInSideText(): string {
+      return showStashInSideUiLabel();
+    },
+
+    whenStashingFromMenuText(): string {
+      return whenStashingFromMenuLabel();
+    },
+
+    supportsTabHiding(): boolean {
+      return platform.capabilities.tabHiding;
     },
   },
 

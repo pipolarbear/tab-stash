@@ -9,6 +9,7 @@ import {
 
 import {later} from "../../util/index.js";
 import * as events from "../events.js";
+import {isChrome} from "./mode.js";
 
 type Window = Omit<W.Window, "id" | "tabs"> & {id: number; tabs: Tab[]};
 type Tab = Omit<T.Tab, "id" | "windowId"> & {id: number; windowId: number};
@@ -560,6 +561,16 @@ class MockTabs implements T.Static {
   /* c8 ignore stop */
 
   async create(options: T.CreateCreatePropertiesType): Promise<T.Tab> {
+    if (isChrome()) {
+      // Chrome's tabs.create() rejects these keys/flags outright.
+      if ("cookieStoreId" in (options as any)) {
+        throw new Error("cookieStoreId is not supported in Chrome");
+      }
+      if (options.discarded) {
+        throw new Error("Creating discarded tabs is not supported in Chrome");
+      }
+    }
+
     /* c8 ignore next 3 -- not implemented */
     let windowId = options.windowId;
     windowId ??= this._state.windows.find(w => w?.focused)?.id;
@@ -1609,6 +1620,11 @@ export default (() => {
       exports.tabGroups = new MockTabGroups(state);
       (<any>globalThis).browser.windows = exports.windows;
       (<any>globalThis).browser.tabs = exports.tabs;
+      if (isChrome()) {
+        // Chrome has no tab-hiding APIs.
+        (<any>exports.tabs).hide = undefined;
+        (<any>exports.tabs).show = undefined;
+      }
       (<any>globalThis).browser.tabGroups = exports.tabGroups;
     },
 

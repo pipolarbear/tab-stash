@@ -1,6 +1,7 @@
 import type {Manifest, Runtime} from "webextension-polyfill";
 
 import * as events from "../events.js";
+import {isChrome} from "./mode.js";
 
 let verbose = false;
 
@@ -187,6 +188,7 @@ export default (() => {
 
         id: "testing",
       };
+      if (isChrome()) delete (runtime as any).getBrowserInfo;
       (<any>globalThis).browser.runtime = runtime;
     },
   };

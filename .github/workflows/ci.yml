@@ -2,8 +2,7 @@ name: ci
 
 on:
   push:
-    branches:
-      - master
+    branches: [master, cross-browser]
   pull_request:
 
 jobs:
@@ -11,36 +10,75 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v1
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24.x
-      - name: Install Dependencies
-        run: sh ./install-deps.sh
-      - name: Install Node Modules
-        run: make node_modules
-      - name: Check Types
-        run: make check-types
-      - name: Check Style
-        run: make check-style
-      - name: Build
-        run: make build-dbg build-chrome-dbg
-      - name: Test
-        run: make check-tests
+          cache: npm
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick zip xvfb
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Check i18n
+        run: npm run check:i18n
+
+      - name: Check manifests
+        run: npm run check:manifests
+
+      - name: Package Firefox
+        run: npm run package:firefox
+
+      - name: Lint Firefox
+        run: npm run lint:firefox
+
+      - name: Verify Firefox
+        run: firefox --version
+
+      - name: Firefox smoke test
+        run: npm run test:smoke:firefox
+
+      - name: Package Chrome
+        run: npm run package:chrome
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Chrome smoke test
+        run: xvfb-run -a npm run test:smoke:chrome
+
+      - name: Upload Firefox artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox
+          path: dist/firefox/**/*
+
+      - name: Upload Chrome artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome
+          path: dist/chrome/**/*
+
+      - name: Upload release zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zips
+          path: releases/*.zip
+
       - name: Codecov
         uses: codecov/codecov-action@v4
         with:
           file: ./coverage/lcov.info
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      - name: Make Firefox Package (Debug)
-        uses: actions/upload-artifact@v4
-        with:
-          name: firefox
-          path: dist/**/*
-      - name: Make Chrome Package (Debug)
-        uses: actions/upload-artifact@v4
-        with:
-          name: chrome
-          path: dist-chrome/**/*

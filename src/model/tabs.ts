@@ -358,6 +358,9 @@ export class Model {
 
   /** Checks if the tab was hidden by us or by some other extension. */
   async wasTabHiddenByUs(tab: Tab): Promise<boolean> {
+    // `sessions` is Firefox-only; other browsers never hide tabs.
+    if (!browser.sessions?.getTabValue) return false;
+
     const res = await browser.sessions.getTabValue(
       tab.id,
       SK_HIDDEN_BY_TAB_STASH,
@@ -438,16 +441,21 @@ export class Model {
     active?: boolean;
   }): Promise<Tab> {
     const flat_pos = _flatPositionFor(options.atParent, options.atIndex);
-    const create_tab = {
+    const create_tab: any = {
       url: options.url !== "" ? options.url : undefined,
       title: options.title,
-      cookieStoreId: options.cookieStoreId,
       pinned: options.pinned,
       discarded: options.discarded,
       active: options.active,
       windowId: flat_pos.parent.id,
       index: flat_pos.index,
     };
+
+    // cookieStoreId is Firefox-only; Chrome rejects it even when undefined, so
+    // only include it when the caller actually asked for a specific store.
+    if (options.cookieStoreId !== undefined) {
+      create_tab.cookieStoreId = options.cookieStoreId;
+    }
 
     if (
       !browser.tabs.hide ||
@@ -980,7 +988,7 @@ export class Model {
         // hidden again later by some other extension, we don't want to believe
         // it was hidden by Tab Stash.
         logErrorsFrom(() =>
-          browser.sessions.removeTabValue(t.id, SK_HIDDEN_BY_TAB_STASH),
+          browser.sessions?.removeTabValue(t.id, SK_HIDDEN_BY_TAB_STASH),
         );
       }
       t.hidden = info.hidden;

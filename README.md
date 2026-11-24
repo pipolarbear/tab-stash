@@ -14,54 +14,54 @@ restore just the tabs or groups you want.
 
 <img src="docs/screenshot.png" alt="Screenshot" width="100%"/>
 
+## Browser support
+
+This branch builds both **Firefox** (Manifest V2) and **Chrome-based browsers**
+(Chrome, Edge, Brave; Manifest V3) from one source tree. See
+[`CROSS_BROWSER.md`](CROSS_BROWSER.md) for the capability matrix, UI/UX
+differences, and test matrix.
+
 ## Want to give it a try?
 
-Install Tab Stash from [Mozilla Add-Ons][amo]!
+- **Firefox:** install [Tab Stash from Mozilla Add-Ons][amo], or build this
+  branch (`dist/firefox`).
+- **Chrome / Edge / Brave:** build this branch (`dist/chrome`), or install from
+  the [Chrome Web Store][cws].
 
 [amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
+[cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
 
 ## Build and Packaging Instructions
 
-You'll need a UNIX-like system (e.g. Mac or Linux) to build Tab Stash.
-Unfortunately, building on Windows is not supported due to the multiple build
-steps involved (although patches to make the build more cross-platform are
-welcome). Here's what you need to do:
+You'll need Node.js and `npm` (the latest "Current" or "LTS" release), plus
+[ImageMagick](https://imagemagick.org/) (`convert` on your PATH) to rasterize
+toolbar icons. A UNIX-like system (macOS or Linux) is recommended.
 
-1. Install dependencies. You can use the handy `install-deps.sh` script to do
-   it automatically on supported OSes/distros (latest macOS and Ubuntu 22.04 are
-   known to work). Or if you prefer to do it manually, install the following:
-   - GNU `make`, `git`, `diff`, `patch`, `rsync`, `zip` (plus the usual set of
-     standard UNIX utilities like `mkdir`, `sed`, etc.)
+1. Install dependencies: `npm install`.
 
-   - Node.js and `npm` (the latest "Current" or "LTS" release)
+2. **To build a debug/development version:** Run `npm run build:dev` (both
+   targets), or `npm run build:firefox:dev` / `npm run build:chrome:dev` for
+   one target.
 
-   - Inkscape version 1.0 or newer--the CLI must be available as `inkscape` in
-     your PATH. (Note that Inkscape is known _not_ to work when installed via
-     `snap`; if you're on Ubuntu, please install it with `apt-get` instead.)
-
-2. **To build a debug/development version:** Run `make`. (You can use `-j<...>`
-   if you want for a parallel build.)
-
-3. **To build a release version (for packaging or review):**
-   1. Make sure your source tree has no uncommitted changes (`git status` should
-      say, `nothing to commit, working tree clean`).
-
-   2. `git checkout` the tag for the version you want to build. (Mozilla
-      reviewers, you can skip this step--the provided source bundle should
-      already have the correct tag checked out.)
-
-   3. Run `make rel`. (You can use `-j<...>` if you want for a parallel build.)
+3. **To build a release version:** Run `npm run build` (both targets).
 
 4. You'll get the following artifacts:
-   - `dist`: The unpacked Firefox extension
+   - `dist/firefox`: The unpacked Firefox extension (Manifest V2)
 
-   - `dist-chrome`: A highly-experimental port to Chrome (also unpacked)
+   - `dist/chrome`: The unpacked Chrome extension (Manifest V3)
 
-   - (release builds only) `releases/tab-stash-X.XX-hhhhhhh.zip`: The packed
-     Firefox extension (this is what gets uploaded to AMO)
+   - `npm run package:firefox` / `npm run package:chrome`: Zipped release
+     packages in `releases/`
 
-   - (release builds only) `releases/tab-stash-src-X.XX-hhhhhhh.tar.gz`: A clean
-     git checkout of the source tree for the release (also for uploading to AMO)
+Other useful commands:
+
+- `npm test` — unit tests (Node + mock browser)
+- `npm run typecheck` — TypeScript type-check
+- `npm run check:i18n` / `npm run check:manifests` — locale/manifest validation
+- `npm run test:smoke:chrome` — real-Chromium smoke test (needs a display;
+  use `xvfb-run -a` on headless CI)
+- `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)
+- `npm run lint:firefox` — `web-ext lint` on `dist/firefox`
 
 ## Want to help out?
 
@@ -77,9 +77,10 @@ You're more than welcome to do so according to the terms of the
 [license](LICENSE), and I'm happy to work with you to make sure Tab Stash users
 have a great experience on your platform. I do have a couple requests, though:
 
-- Please _only_ ship release packages that are built using `make rel` per the
-  instructions above. Debug builds may cause performance problems or include
-  other changes that make for a poor user experience.
+- Please _only_ ship release packages that are built using `npm run build` (and
+  `npm run package:firefox` / `package:chrome`) per the instructions above.
+  Debug builds may cause performance problems or include other changes that make
+  for a poor user experience.
 
 - If you find it necessary to apply patches to Tab Stash, please work with me
   _ahead of time_ to get your proposed changes merged into a release. I

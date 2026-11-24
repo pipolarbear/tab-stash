@@ -6,7 +6,7 @@ import {join} from "path";
 //
 
 const MESSAGES_PATH = "assets/_locales";
-const MANIFEST_PATH = "assets/manifest.json";
+const MANIFEST_PATHS = ["assets/manifest.json", "assets/manifest.chrome.json"];
 const SRC_PATH = "src";
 const SRC_INCLUDE_RES = [/\.ts$/, /\.vue$/];
 // We exclude i18n.ts itself because it defines $t() and $ts(), and our silly
@@ -98,7 +98,7 @@ function readAllMessages(tree) {
  * "", "zero", "one", "two", "few", "many", or "other".
  */
 function splitMsgKey(key) {
-  const match = key.match(/^(.*?)(?:\$(zero|one|two|few|many|other))?$/);
+  const match = key.match(/^(.*?)(?:[._](zero|one|two|few|many|other))?$/);
   if (!match) {
     throw new Error(`Invalid message key: ${key}`);
   }
@@ -164,14 +164,14 @@ function buildKeyIndex(messages) {
   return index;
 }
 
-/** Make sure all identifiers in messages.json are well-formed JS identifiers.
- * This isn't needed for Firefox but is required for Chrome compatibility. */
+/** Chrome's messages.json only permits A-Z, a-z, 0-9, "_" and "@" in message
+ * names.  Firefox is more permissive, so enforce Chrome's rules here. */
 function checkWellFormedKeys(_allLocales, _keyIndex, messages) {
-  for (const [locale, localeMessages] of messages.entries()) {
-    for (const [key, value] of Object.entries(localeMessages)) {
-      if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) {
+  for (const [locale, localeMessages] of messages) {
+    for (const key of Object.keys(localeMessages)) {
+      if (!/^[A-Za-z0-9_@]+$/.test(key)) {
         errors.push(
-          `Key "${key}" is not a well-formed JS identifier. It must start with a letter or underscore, and contain only letters, digits, and underscores.`,
+          `Key "${key}" in ${locale} contains characters Chrome does not allow in message names`,
         );
       }
     }
@@ -284,16 +284,18 @@ function checkUsageSites(allLocales, keyIndex) {
 
   const knownUsedKeys = new Set();
 
-  const manifestContent = readFileSync(MANIFEST_PATH, "utf-8");
+  for (const manifestPath of MANIFEST_PATHS) {
+    const manifestContent = readFileSync(manifestPath, "utf-8");
 
-  for (const match of manifestContent.matchAll(MANIFEST_CALL_RE)) {
-    const key = match[1];
-    if (!keyIndex.has(key)) {
-      const position = positionOf(match.index, MANIFEST_PATH, manifestContent);
-      errors.push(`${position}: Key "${key}" is not defined in any locale.`);
+    for (const match of manifestContent.matchAll(MANIFEST_CALL_RE)) {
+      const key = match[1];
+      if (!keyIndex.has(key)) {
+        const position = positionOf(match.index, manifestPath, manifestContent);
+        errors.push(`${position}: Key "${key}" is not defined in any locale.`);
+      }
+
+      knownUsedKeys.add(key);
     }
-
-    knownUsedKeys.add(key);
   }
 
   for (const filePath of walk(SRC_PATH)) {

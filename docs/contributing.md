@@ -71,8 +71,9 @@ dive into the code:
    - [CSS](https://developer.mozilla.org/en-US/docs/Web/CSS) for making them look
      pretty
 
-3. Learn how [extensions for
-   Firefox](https://extensionworkshop.com/extension-basics/) are put together.
+3. Learn how extensions are put together:
+   - [Firefox extensions](https://extensionworkshop.com/extension-basics/)
+   - [Chrome extensions](https://developer.chrome.com/docs/extensions/)
 
 4. Learn about the major libraries and frameworks used in Tab Stash:
    - [The WebExtension APIs](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API)
@@ -84,44 +85,52 @@ dive into the code:
 
 ### Getting Started
 
-Here's how to get a build with your changes loaded into Firefox so you can try
-them out:
+Here's how to get a build with your changes loaded into Firefox and/or Chrome:
 
 1. Clone Tab Stash's source code from
-   [GitHub](https://github.com/josh-berry/tab-stash/).
+   [GitHub](https://github.com/pipolarbear/tab-stash/).
 
-2. Follow the instructions in the [README] to build Tab Stash for development.
-   You should see that all the tests are passing.
+2. Install dependencies (`npm install`), then build:
 
-3. Load your build into Firefox:
+   - both targets: `npm run build:dev`
+   - Firefox only: `npm run build:firefox:dev`
+   - Chrome only: `npm run build:chrome:dev`
+
+3. Load your build:
+
+   **Firefox** (`dist/firefox`):
    1. Go to `about:debugging` and click on "This Firefox".
-
-   2. Click "Load Temporary Addon..." and choose the `manifest.json` file in Tab
-      Stash's `dist` directory.
-
+   2. Click "Load Temporary Add-on..." and choose
+      `dist/firefox/manifest.json`.
    3. The Tab Stash sidebar and toolbar button should appear.
 
+   **Chrome / Edge / Brave** (`dist/chrome`):
+   1. Go to `chrome://extensions` and enable "Developer mode".
+   2. Click "Load unpacked" and choose the `dist/chrome` directory.
+   3. Pin the toolbar button; Tab Stash is available from the action, the side
+      panel, and the context menu.
+
 4. Make your changes:
-   1. Use your favorite editor (e.g. [Visual Studio Code]) to make your changes.
+   1. Use your favorite editor (e.g. [Visual Studio Code]).
+   2. Run `npm test` and `npm run typecheck`; rebuild with `npm run build:dev`.
+   3. Reload the extension from `about:debugging` / `chrome://extensions` and
+      try out your changes.
+   4. Repeat until you're satisfied.
 
-   2. Rebuild Tab Stash and run the unit tests (just run `make`). Be sure the
-      tests pass before proceeding.
+5. For cross-browser changes, read [`CROSS_BROWSER.md`](../CROSS_BROWSER.md) and
+   run the relevant checks:
+   - `npm run check:i18n`
+   - `npm run check:manifests`
+   - `npm run build:firefox && npm run lint:firefox`
+   - `npm run build:firefox && npm run test:smoke:firefox`
+   - `npm run build:chrome && npm run test:smoke:chrome`
+     (needs a display; use `xvfb-run -a` on headless CI)
 
-   3. Use `about:debugging` to reload the extension, and try out your changes.
-      You can also use `about:debugging` to inspect and debug the various
-      components of Tab Stash (background page, UI pages, etc.).
-
-   4. Repeat until you're satisfied with your changes.
-
-5. Once you're happy with your changes, push them to a branch on GitHub, and
+6. Once you're happy with your changes, push them to a branch on GitHub, and
    open a Pull Request. (See the introduction for advice on how to submit a
    good PR.)
 
-6. I'll review your change and work with you to address any issues. Then,
-   if/when everything looks good, I'll merge it and it will become part of the
-   next Tab Stash release!
-
-[readme]: https://github.com/josh-berry/tab-stash/blob/master/README.md
+[readme]: https://github.com/pipolarbear/tab-stash/blob/master/README.md
 [visual studio code]: https://code.visualstudio.com/
 
 ### Learning Your Way Around the Code
@@ -130,8 +139,10 @@ During the build, a few different types of source files are combined to produce
 the final Tab Stash extension. Let's go on a quick tour:
 
 1. Files in `assets/` are copied directly into the extension unchanged.
-   1. `manifest.json` describes the extension to the browser. This is the place
-      to start to understand how the browser interacts with Tab Stash.
+   1. `manifest.json` (Firefox) and `manifest.chrome.json` (Chrome) describe
+      the extension to each browser. These are the place to start to understand
+      how the browser interacts with Tab Stash; shared fields are kept in sync
+      by `npm run check:manifests`.
 
 2. `icons/` contains the SVG icons used throughout the Tab Stash UI. Icons are
    always expected to be monochromatic, and will be re-colored during the build
@@ -158,15 +169,15 @@ the final Tab Stash extension. Let's go on a quick tour:
 4. `src/` is where all the action is---all the TypeScript and Vue.js code that
    makes up Tab Stash lives here. Here are some places to check out to learn
    your way around:
-   1. `src/index.ts` is the main entry point for the background page (the part
-      of Tab Stash that is always loaded in the background). Integrations with
-      the browser (e.g. the context menu, toolbar button, etc.) are all defined
-      here, along with several background tasks Tab Stash needs to perform to
-      keep things running smoothly.
+   1. `src/index.ts` is the main entry point for the background (Firefox's
+      background page, Chrome's MV3 service worker). Browser integrations (the
+      context menu, toolbar action, side UI, commands) are defined here.
+      Browser-specific behavior lives behind the `src/platform/` adapters, and
+      mutating commands are executed by `src/background/model-handler.ts`.
 
    2. `src/stash-list/index.ts` is the main entry point for the Tab Stash UI.
-      (The same UI is used for all views---sidebar, full page, and popup.) The
-      UI itself is defined in the corresponding `src/stash-list/index.vue` file.
+      (The same UI is used for all views---sidebar, side panel, full page, and
+      popup.) The UI itself is defined in `src/stash-list/index.vue`.
 
    3. Similarly, there are entry points for the options page, deleted-items
       page, etc. in the `*.html` files in the top level of `src/`. You can find
@@ -177,10 +188,11 @@ the final Tab Stash extension. Let's go on a quick tour:
 
    4. Finally, it's worth checking out `src/globals-ui.ts` and
       `src/service-model.ts`. `globals-ui` constructs the global "model" data
-      structure for the UI, and `service-model` does the same for the background
-      page. These two files together give an "architectural blueprint" for how
-      Tab Stash is organized and how it tracks all the data it needs to do its
-      job.
+      structure for the UI, and `service-model` does the same for the background.
+      The UI model delegates mutations to the background over the `model`
+      NanoService (`src/model/commands.ts`, `src/model/remote.ts`,
+      `src/background/model-service.ts`); this keeps a Chrome popup safe if it
+      closes mid-operation. See [`CROSS_BROWSER.md`](../CROSS_BROWSER.md).
 
       Each of these files refer to various "models" (which live in `src/model/`)
       that track and modify specific things, such as open tabs, bookmarks,
@@ -200,7 +212,7 @@ can inspect the state of the application at runtime:
 
 - `app`: The Vue application
 
-- `the.model`: The root model (see `src/ui-model.ts` for the UI's root, or
+- `the.model`: The root model (see `src/globals-ui.ts` for the UI's root, or
   `src/service-model.ts` for the background page's root). (There is also
   `the.version`. Eventually, all stateful globals are expected to move or be
   aliased under `the`, so there is only one true global, for easier

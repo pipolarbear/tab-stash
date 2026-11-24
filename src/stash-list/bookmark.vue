@@ -250,14 +250,14 @@ export default defineComponent({
         const bg = bgKeyPressed(ev);
         await the.model.restoreTabs([this.bookmark], {
           background: bg,
-          beforeClosing: () => the.model.deleteBookmark(this.bookmark),
+          deleteAfter: {type: "items"},
         });
       });
     },
 
     rename(newName: string) {
       return the.model.attempt(async () => {
-        await the.model.bookmarks.rename(
+        await the.model.renameBookmark(
           this.bookmark,
           newName || this.defaultTitle,
         );

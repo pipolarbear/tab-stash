@@ -5,6 +5,9 @@
   "extensionDescription": {
     "message": "Простой способ сохранять и восстанавливать группы вкладок в виде закладок."
   },
+  "openSidePanelCommandDescription": {
+    "message": "Открыть боковую панель Tab Stash"
+  },
   "stashThisTab": {
     "message": "Сохранить эту вкладку"
   },
@@ -35,6 +38,9 @@
   "showInSidebar": {
     "message": "показать список в боковой панели"
   },
+  "showInSidePanel": {
+    "message": "показать список на боковой панели"
+  },
   "showInTab": {
     "message": "показать список во вкладке"
   },
@@ -47,8 +53,14 @@
   "whenStashingFromMenu": {
     "message": "При сохранении вкладок из контекстного меню или адресной строки:"
   },
+  "whenStashingFromMenuChrome": {
+    "message": "При сохранении вкладок из контекстного меню или кнопки на панели инструментов:"
+  },
   "showStashInSidebar": {
     "message": "Показывать список в боковой панели"
+  },
+  "showStashInSidePanel": {
+    "message": "Показывать список на боковой панели"
   },
   "showStashInTab": {
     "message": "Показывать список во вкладке"
@@ -133,6 +145,9 @@
   },
   "tabMemoryTitle": {
     "message": "Управление вкладками и памятью (этот браузер)"
+  },
+  "tabHidingUnsupported": {
+    "message": "Chrome не поддерживает скрытие вкладок, поэтому отложенные вкладки закрываются."
   },
   "onceTabStashed": {
     "message": "После того, как вкладка была сохранена:"
@@ -260,40 +275,40 @@
   "deletedItemsShow": {
     "message": "Удалено элементов: $1. Показать удаленные элементы?"
   },
-  "group$one": {
+  "group_one": {
     "message": "$1 группа"
   },
-  "group$few": {
+  "group_few": {
     "message": "$1 группы"
   },
-  "group$many": {
+  "group_many": {
     "message": "$1 групп"
   },
-  "group$other": {
+  "group_other": {
     "message": "$1 группы"
   },
-  "tab$one": {
+  "tab_one": {
     "message": "$1 вкладка"
   },
-  "tab$few": {
+  "tab_few": {
     "message": "$1 вкладки"
   },
-  "tab$many": {
+  "tab_many": {
     "message": "$1 вкладок"
   },
-  "tab$other": {
+  "tab_other": {
     "message": "$1 вкладки"
   },
-  "stashed_tab$one": {
+  "stashed_tab_one": {
     "message": "$1 сохраненная вкладка"
   },
-  "stashed_tab$few": {
+  "stashed_tab_few": {
     "message": "$1 сохраненные вкладки"
   },
-  "stashed_tab$many": {
+  "stashed_tab_many": {
     "message": "$1 сохраненных вкладок"
   },
-  "stashed_tab$other": {
+  "stashed_tab_other": {
     "message": "$1 сохраненные вкладки"
   },
   "search_placeholder_fmt": {
@@ -308,28 +323,28 @@
   "fetchingIconsPage": {
     "message": "Получение иконок для каждой страницы..."
   },
-  "group_dative$one": {
+  "group_dative_one": {
     "message": "$1 группе"
   },
-  "group_dative$few": {
+  "group_dative_few": {
     "message": "$1 группам"
   },
-  "group_dative$many": {
+  "group_dative_many": {
     "message": "$1 группам"
   },
-  "group_dative$other": {
+  "group_dative_other": {
     "message": "$1 группам"
   },
-  "tab_dative$one": {
+  "tab_dative_one": {
     "message": "$1 вкладке"
   },
-  "tab_dative$few": {
+  "tab_dative_few": {
     "message": "$1 вкладкам"
   },
-  "tab_dative$many": {
+  "tab_dative_many": {
     "message": "$1 вкладкам"
   },
-  "tab_dative$other": {
+  "tab_dative_other": {
     "message": "$1 вкладкам"
   },
   "openTabsTitle": {
@@ -338,28 +353,28 @@
   "unstashedTabsTitle": {
     "message": "Несохраненные вкладки"
   },
-  "open_tabs$one": {
+  "open_tabs_one": {
     "message": "$1 открытая вкладка"
   },
-  "open_tabs$few": {
+  "open_tabs_few": {
     "message": "$1 открытые вкладки"
   },
-  "open_tabs$many": {
+  "open_tabs_many": {
     "message": "$1 открытых вкладок"
   },
-  "open_tabs$other": {
+  "open_tabs_other": {
     "message": "$1 открытые вкладки"
   },
-  "unstashed_tabs$one": {
+  "unstashed_tabs_one": {
     "message": "$1 несохраненная вкладка"
   },
-  "unstashed_tabs$few": {
+  "unstashed_tabs_few": {
     "message": "$1 несохраненные вкладки"
   },
-  "unstashed_tabs$many": {
+  "unstashed_tabs_many": {
     "message": "$1 несохраненных вкладок"
   },
-  "unstashed_tabs$other": {
+  "unstashed_tabs_other": {
     "message": "$1 несохраненные вкладки"
   },
   "hideTabsForGroup": {
@@ -416,67 +431,67 @@
   "closeHiddenTabsMenu": {
     "message": "Закрыть скрытые вкладки"
   },
-  "moveItemsToNewGroup$one": {
+  "moveItemsToNewGroup_one": {
     "message": "Переместить $1 объект в новую группу (удерживайте $2 для копирования)"
   },
-  "moveItemsToNewGroup$few": {
+  "moveItemsToNewGroup_few": {
     "message": "Переместить $1 объекта в новую группу (удерживайте $2 для копирования)"
   },
-  "moveItemsToNewGroup$many": {
+  "moveItemsToNewGroup_many": {
     "message": "Переместить $1 объектов в новую группу (удерживайте $2 для копирования)"
   },
-  "moveItemsToNewGroup$other": {
+  "moveItemsToNewGroup_other": {
     "message": "Переместить $1 объекта в новую группу (удерживайте $2 для копирования)"
   },
-  "openSelectedItems$one": {
+  "openSelectedItems_one": {
     "message": "Открыть $1 объект"
   },
-  "openSelectedItems$few": {
+  "openSelectedItems_few": {
     "message": "Открыть $1 объекта"
   },
-  "openSelectedItems$many": {
+  "openSelectedItems_many": {
     "message": "Открыть $1 объектов"
   },
-  "openSelectedItems$other": {
+  "openSelectedItems_other": {
     "message": "Открыть $1 объекта"
   },
-  "unstashSelectedItems$one": {
+  "unstashSelectedItems_one": {
     "message": "Убрать из сохраненных $1 объект"
   },
-  "unstashSelectedItems$few": {
+  "unstashSelectedItems_few": {
     "message": "Убрать из сохраненных $1 объекта"
   },
-  "unstashSelectedItems$many": {
+  "unstashSelectedItems_many": {
     "message": "Убрать из сохраненных $1 объектов"
   },
-  "unstashSelectedItems$other": {
+  "unstashSelectedItems_other": {
     "message": "Убрать из сохраненных $1 объекта"
   },
-  "closeTabsConfirm$one": {
+  "closeTabsConfirm_one": {
     "message": "Закрыть $1 вкладку"
   },
-  "closeTabsConfirm$few": {
+  "closeTabsConfirm_few": {
     "message": "Закрыть $1 вкладки"
   },
-  "closeTabsConfirm$many": {
+  "closeTabsConfirm_many": {
     "message": "Закрыть $1 вкладок"
   },
-  "closeTabsConfirm$other": {
+  "closeTabsConfirm_other": {
     "message": "Закрыть $1 вкладки"
   },
   "cancelButton": {
     "message": "Отмена"
   },
-  "closeTabsWarn$one": {
+  "closeTabsWarn_one": {
     "message": "Вы собираетесь закрыть $1 вкладку за раз."
   },
-  "closeTabsWarn$few": {
+  "closeTabsWarn_few": {
     "message": "Вы собираетесь закрыть $1 вкладки за раз."
   },
-  "closeTabsWarn$many": {
+  "closeTabsWarn_many": {
     "message": "Вы собираетесь закрыть $1 вкладок за раз."
   },
-  "closeTabsWarn$other": {
+  "closeTabsWarn_other": {
     "message": "Вы собираетесь закрыть $1 вкладки за раз."
   },
   "closeTabsIrreversible": {
@@ -563,16 +578,16 @@
   "folder_tooltip_fmt": {
     "message": "$1\n$2, $3 ($4 открыто, $5 выгружено, $6 скрыто)"
   },
-  "child_group$one": {
+  "child_group_one": {
     "message": "$1 группа"
   },
-  "child_group$few": {
+  "child_group_few": {
     "message": "$1 группы"
   },
-  "child_group$many": {
+  "child_group_many": {
     "message": "$1 групп"
   },
-  "child_group$other": {
+  "child_group_other": {
     "message": "$1 группы"
   },
   "copiedNotification": {
@@ -704,16 +719,16 @@
   "openSelectedButton": {
     "message": "Открыть"
   },
-  "openSelectedIntoTabGroupTooltip$one": {
+  "openSelectedIntoTabGroupTooltip_one": {
     "message": "Открыть $1 выбранный элемент в этой группе вкладок"
   },
-  "openSelectedIntoTabGroupTooltip$few": {
+  "openSelectedIntoTabGroupTooltip_few": {
     "message": "Открыть $1 выбранных элемента в этой группе вкладок"
   },
-  "openSelectedIntoTabGroupTooltip$many": {
+  "openSelectedIntoTabGroupTooltip_many": {
     "message": "Открыть $1 выбранных элементов в этой группе вкладок"
   },
-  "openSelectedIntoTabGroupTooltip$other": {
+  "openSelectedIntoTabGroupTooltip_other": {
     "message": "Открыть $1 выбранных элемента в этой группе вкладок"
   },
   "unstashSelectedTooltip": {
@@ -722,16 +737,16 @@
   "unstashSelectedButton": {
     "message": "Убрать из сохраненных"
   },
-  "unstashSelectedIntoTabGroupTooltip$one": {
+  "unstashSelectedIntoTabGroupTooltip_one": {
     "message": "Восстановить $1 выбранный элемент в эту группу вкладок"
   },
-  "unstashSelectedIntoTabGroupTooltip$few": {
+  "unstashSelectedIntoTabGroupTooltip_few": {
     "message": "Восстановить $1 выбранных элемента в эту группу вкладок"
   },
-  "unstashSelectedIntoTabGroupTooltip$many": {
+  "unstashSelectedIntoTabGroupTooltip_many": {
     "message": "Восстановить $1 выбранных элементов в эту группу вкладок"
   },
-  "unstashSelectedIntoTabGroupTooltip$other": {
+  "unstashSelectedIntoTabGroupTooltip_other": {
     "message": "Восстановить $1 выбранных элемента в эту группу вкладок"
   },
   "exportSelectedTooltip": {
@@ -794,6 +809,9 @@
   "setupShowSidebar": {
     "message": "Показывать сохраненные вкладки в боковой панели"
   },
+  "setupShowSidePanel": {
+    "message": "Показывать сохраненные вкладки на боковой панели"
+  },
   "setupShowTab": {
     "message": "Показывать сохраненные вкладки в отдельной вкладке"
   },
@@ -811,6 +829,9 @@
   },
   "setupAddressBarContextStash": {
     "message": "Если вы сохраняете вкладку через контекстное меню или адресную строку, что вы хотите видеть?"
+  },
+  "setupToolbarContextStash": {
+    "message": "Если вы сохраняете вкладку через кнопку на панели инструментов или контекстное меню, что вы хотите видеть?"
   },
   "setupAllSetNote": {
     "message": "Всё готово! Вы можете закрыть эту вкладку."
@@ -899,16 +920,16 @@
   "close": {
     "message": "Закрыть"
   },
-  "openSelectedIntoNewTabGroupTooltip$one": {
+  "openSelectedIntoNewTabGroupTooltip_one": {
     "message": "Открыть $1 выбранный элемент в новой группе вкладок (удерживайте $2 для копирования)"
   },
-  "openSelectedIntoNewTabGroupTooltip$few": {
+  "openSelectedIntoNewTabGroupTooltip_few": {
     "message": "Открыть $1 выбранных элемента в новой группе вкладок (удерживайте $2 для копирования)"
   },
-  "openSelectedIntoNewTabGroupTooltip$many": {
+  "openSelectedIntoNewTabGroupTooltip_many": {
     "message": "Открыть $1 выбранных элементов в новой группе вкладок (удерживайте $2 для копирования)"
   },
-  "openSelectedIntoNewTabGroupTooltip$other": {
+  "openSelectedIntoNewTabGroupTooltip_other": {
     "message": "Открыть $1 выбранных элемента в новой группе вкладок (удерживайте $2 для копирования)"
   },
   "whenRestoringGroups": {
@@ -939,6 +960,9 @@
     "message": "Показать отложенные вкладки"
   },
   "showStashedTabsInSidebarMenu": {
+    "message": "Показывать отложенные вкладки в боковой панели"
+  },
+  "showStashedTabsInSidePanelMenu": {
     "message": "Показывать отложенные вкладки в боковой панели"
   },
   "stashTabsMenu": {
@@ -977,28 +1001,28 @@
   "restorePageTitle": {
     "message": "Восстановить привилегированную вкладку"
   },
-  "moveSelectionToGroupTooltip$few": {
+  "moveSelectionToGroupTooltip_few": {
     "message": "Переместить $1 выбранных элемента в эту группу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToGroupTooltip$many": {
+  "moveSelectionToGroupTooltip_many": {
     "message": "Переместить $1 выбранных элементов в эту группу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToGroupTooltip$one": {
+  "moveSelectionToGroupTooltip_one": {
     "message": "Переместить $1 выбранный элемент в эту группу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToGroupTooltip$other": {
+  "moveSelectionToGroupTooltip_other": {
     "message": "Переместить $1 выбранных элементов в эту группу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToNewChildGroupTooltip$few": {
+  "moveSelectionToNewChildGroupTooltip_few": {
     "message": "Переместить $1 выбранных элемента в новую подгруппу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToNewChildGroupTooltip$many": {
+  "moveSelectionToNewChildGroupTooltip_many": {
     "message": "Переместить $1 выбранных элементов в новую подгруппу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToNewChildGroupTooltip$one": {
+  "moveSelectionToNewChildGroupTooltip_one": {
     "message": "Переместить $1 выбранный элемент в новую подгруппу (удерживайте $2 для копирования)"
   },
-  "moveSelectionToNewChildGroupTooltip$other": {
+  "moveSelectionToNewChildGroupTooltip_other": {
     "message": "Переместить $1 выбранных элементов в новую подгруппу (удерживайте $2 для копирования)"
   },
   "untitled": {

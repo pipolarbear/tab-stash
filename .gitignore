@@ -12,6 +12,12 @@ dist
 dist-chrome
 coverage
 
+# Local test scratch (Playwright profiles, etc.)
+tmp
+
+# Generated analysis output
+graphify-out
+
 # Release engineering
 releases/tab-stash-src-*
 releases/tab-stash-*.zip

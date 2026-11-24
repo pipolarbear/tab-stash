@@ -3,6 +3,7 @@
  * be used both in unit/mock tests and in tests run against a real browser.
  */
 
+import {isChrome} from "../mock/browser/mode.js";
 import {expect} from "chai";
 import browser, {
   type Bookmarks,
@@ -337,7 +338,7 @@ export async function make_tabs(): Promise<TabFixture> {
         await events.next(browser.tabs.onHighlighted);
       }
 
-      if (t.hidden) {
+      if (t.hidden && !isChrome()) {
         await browser.tabs.hide([tab.id!]);
         await events.next(browser.tabs.onUpdated);
         tab.hidden = true;

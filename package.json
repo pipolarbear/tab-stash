@@ -25,6 +25,7 @@
     "idb": "^8.0",
     "less": "^4.8",
     "mocha": "^10.0",
+    "playwright": "^1.65.1",
     "prettier": "^3.9",
     "prettier-plugin-organize-imports": "^4.0",
     "svgo": "^4.0.2",
@@ -37,6 +38,17 @@
     "webextension-polyfill": "^0.12"
   },
   "scripts": {
-    "build-for-amo": "./install-deps.sh && make rel"
+    "build": "node scripts/build.mjs all production",
+    "build:dev": "node scripts/build.mjs all development",
+    "build:firefox": "node scripts/build.mjs firefox production",
+    "build:firefox:dev": "node scripts/build.mjs firefox development",
+    "build:chrome": "node scripts/build.mjs chrome production",
+    "build:chrome:dev": "node scripts/build.mjs chrome development",
+    "check:manifests": "node scripts/check-manifests.mjs",
+    "test:smoke:chrome": "node scripts/smoke-chrome.mjs",
+    "test:smoke:firefox": "node scripts/smoke-firefox.mjs",
+    "lint:firefox": "web-ext lint -s dist/firefox",
+    "package:firefox": "npm run build:firefox && mkdir -p releases && cd dist/firefox && zip -r ../../releases/tab-stash-firefox.zip .",
+    "package:chrome": "npm run build:chrome && mkdir -p releases && cd dist/chrome && zip -r ../../releases/tab-stash-chrome.zip ."
   }
 }

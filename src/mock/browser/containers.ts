@@ -1,6 +1,7 @@
 import type {ContextualIdentities as CI, Events} from "webextension-polyfill";
 
 import * as events from "../events.js";
+import {isChrome} from "./mode.js";
 
 class MockContainers implements CI.Static {
   readonly onCreated: events.MockEvent<
@@ -87,8 +88,10 @@ export default (() => {
 
     reset() {
       exports.contextualIdentities = new MockContainers();
-      (<any>globalThis).browser.contextualIdentities =
-        exports.contextualIdentities;
+      if (isChrome()) delete (<any>globalThis).browser.contextualIdentities;
+      else
+        (<any>globalThis).browser.contextualIdentities =
+          exports.contextualIdentities;
     },
   };
 

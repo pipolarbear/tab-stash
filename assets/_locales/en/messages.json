@@ -5,6 +5,9 @@
   "extensionDescription": {
     "message": "A no-fuss way to save and restore batches of tabs as bookmarks."
   },
+  "openSidePanelCommandDescription": {
+    "message": "Open Tab Stash side panel"
+  },
   "stashThisTab": {
     "message": "Stash this tab"
   },
@@ -35,6 +38,9 @@
   "showInSidebar": {
     "message": "show the stash in the sidebar"
   },
+  "showInSidePanel": {
+    "message": "show the stash in the side panel"
+  },
   "showInTab": {
     "message": "show the stash in a tab"
   },
@@ -47,8 +53,14 @@
   "whenStashingFromMenu": {
     "message": "When stashing tabs from the context menu or address bar:"
   },
+  "whenStashingFromMenuChrome": {
+    "message": "When stashing tabs from the context menu or toolbar button:"
+  },
   "showStashInSidebar": {
     "message": "Show the stash in the sidebar"
+  },
+  "showStashInSidePanel": {
+    "message": "Show the stash in the side panel"
   },
   "showStashInTab": {
     "message": "Show the stash in a tab"
@@ -133,6 +145,9 @@
   },
   "tabMemoryTitle": {
     "message": "Tab and Memory Management (This Browser)"
+  },
+  "tabHidingUnsupported": {
+    "message": "Chrome does not support hiding tabs, so stashed tabs are closed."
   },
   "onceTabStashed": {
     "message": "Once a tab has been stashed:"
@@ -260,22 +275,22 @@
   "deletedItemsShow": {
     "message": "Deleted $1 items. Show what was deleted?"
   },
-  "group$one": {
+  "group_one": {
     "message": "$1 group"
   },
-  "group$other": {
+  "group_other": {
     "message": "$1 groups"
   },
-  "tab$one": {
+  "tab_one": {
     "message": "$1 tab"
   },
-  "tab$other": {
+  "tab_other": {
     "message": "$1 tabs"
   },
-  "stashed_tab$one": {
+  "stashed_tab_one": {
     "message": "$1 stashed tab"
   },
-  "stashed_tab$other": {
+  "stashed_tab_other": {
     "message": "$1 stashed tabs"
   },
   "search_placeholder_fmt": {
@@ -290,16 +305,16 @@
   "fetchingIconsPage": {
     "message": "Fetching icons for each page..."
   },
-  "group_dative$one": {
+  "group_dative_one": {
     "message": "$1 group"
   },
-  "group_dative$other": {
+  "group_dative_other": {
     "message": "$1 groups"
   },
-  "tab_dative$one": {
+  "tab_dative_one": {
     "message": "$1 tab"
   },
-  "tab_dative$other": {
+  "tab_dative_other": {
     "message": "$1 tabs"
   },
   "openTabsTitle": {
@@ -308,16 +323,16 @@
   "unstashedTabsTitle": {
     "message": "Unstashed Tabs"
   },
-  "open_tabs$one": {
+  "open_tabs_one": {
     "message": "$1 open tab"
   },
-  "open_tabs$other": {
+  "open_tabs_other": {
     "message": "$1 open tabs"
   },
-  "unstashed_tabs$one": {
+  "unstashed_tabs_one": {
     "message": "$1 unstashed tab"
   },
-  "unstashed_tabs$other": {
+  "unstashed_tabs_other": {
     "message": "$1 unstashed tabs"
   },
   "hideTabsForGroup": {
@@ -374,37 +389,37 @@
   "closeHiddenTabsMenu": {
     "message": "Close Hidden Tabs"
   },
-  "moveItemsToNewGroup$one": {
+  "moveItemsToNewGroup_one": {
     "message": "Move $1 item to a new group (hold $2 to copy)"
   },
-  "moveItemsToNewGroup$other": {
+  "moveItemsToNewGroup_other": {
     "message": "Move $1 items to a new group (hold $2 to copy)"
   },
-  "openSelectedItems$one": {
+  "openSelectedItems_one": {
     "message": "Open $1 item"
   },
-  "openSelectedItems$other": {
+  "openSelectedItems_other": {
     "message": "Open $1 items"
   },
-  "unstashSelectedItems$one": {
+  "unstashSelectedItems_one": {
     "message": "Unstash $1 item"
   },
-  "unstashSelectedItems$other": {
+  "unstashSelectedItems_other": {
     "message": "Unstash $1 items"
   },
-  "closeTabsConfirm$one": {
+  "closeTabsConfirm_one": {
     "message": "Close $1 tab"
   },
-  "closeTabsConfirm$other": {
+  "closeTabsConfirm_other": {
     "message": "Close $1 tabs"
   },
   "cancelButton": {
     "message": "Cancel"
   },
-  "closeTabsWarn$one": {
+  "closeTabsWarn_one": {
     "message": "You're about to close $1 tab at once."
   },
-  "closeTabsWarn$other": {
+  "closeTabsWarn_other": {
     "message": "You're about to close $1 tabs at once."
   },
   "closeTabsIrreversible": {
@@ -491,10 +506,10 @@
   "folder_tooltip_fmt": {
     "message": "$1\n$2, $3 ($4 open, $5 unloaded, $6 hidden)"
   },
-  "child_group$one": {
+  "child_group_one": {
     "message": "$1 group"
   },
-  "child_group$other": {
+  "child_group_other": {
     "message": "$1 groups"
   },
   "copiedNotification": {
@@ -626,10 +641,10 @@
   "openSelectedButton": {
     "message": "Open"
   },
-  "openSelectedIntoTabGroupTooltip$one": {
+  "openSelectedIntoTabGroupTooltip_one": {
     "message": "Open $1 selected item into this tab group"
   },
-  "openSelectedIntoTabGroupTooltip$other": {
+  "openSelectedIntoTabGroupTooltip_other": {
     "message": "Open $1 selected items into this tab group"
   },
   "unstashSelectedTooltip": {
@@ -638,10 +653,10 @@
   "unstashSelectedButton": {
     "message": "Unstash"
   },
-  "unstashSelectedIntoTabGroupTooltip$one": {
+  "unstashSelectedIntoTabGroupTooltip_one": {
     "message": "Unstash $1 selected item into this tab group"
   },
-  "unstashSelectedIntoTabGroupTooltip$other": {
+  "unstashSelectedIntoTabGroupTooltip_other": {
     "message": "Unstash $1 selected items into this tab group"
   },
   "exportSelectedTooltip": {
@@ -704,6 +719,9 @@
   "setupShowSidebar": {
     "message": "Show my stashed tabs in the sidebar"
   },
+  "setupShowSidePanel": {
+    "message": "Show my stashed tabs in the side panel"
+  },
   "setupShowTab": {
     "message": "Show my stashed tabs in a tab"
   },
@@ -721,6 +739,9 @@
   },
   "setupAddressBarContextStash": {
     "message": "If you stash a tab using the address bar or context menu, what do you want to see?"
+  },
+  "setupToolbarContextStash": {
+    "message": "If you stash a tab using the toolbar button or context menu, what do you want to see?"
   },
   "setupAllSetNote": {
     "message": "You're all set! You can close this tab."
@@ -809,10 +830,10 @@
   "close": {
     "message": "Close"
   },
-  "openSelectedIntoNewTabGroupTooltip$one": {
+  "openSelectedIntoNewTabGroupTooltip_one": {
     "message": "Open $1 selected item into a new tab group (hold $2 to copy)"
   },
-  "openSelectedIntoNewTabGroupTooltip$other": {
+  "openSelectedIntoNewTabGroupTooltip_other": {
     "message": "Open $1 selected items into a new tab group (hold $2 to copy)"
   },
   "whenRestoringGroups": {
@@ -844,6 +865,9 @@
   },
   "showStashedTabsInSidebarMenu": {
     "message": "Show Stashed Tabs in Sidebar"
+  },
+  "showStashedTabsInSidePanelMenu": {
+    "message": "Show Stashed Tabs in Side Panel"
   },
   "stashTabsMenu": {
     "message": "Stash Tabs"
@@ -881,16 +905,16 @@
   "restorePageTitle": {
     "message": "Restore Privileged Tab"
   },
-  "moveSelectionToGroupTooltip$one": {
+  "moveSelectionToGroupTooltip_one": {
     "message": "Move $1 selected item to this group (hold $2 to copy)"
   },
-  "moveSelectionToGroupTooltip$other": {
+  "moveSelectionToGroupTooltip_other": {
     "message": "Move $1 selected items to this group (hold $2 to copy)"
   },
-  "moveSelectionToNewChildGroupTooltip$one": {
+  "moveSelectionToNewChildGroupTooltip_one": {
     "message": "Move $1 selected item to a new child group (hold $2 to copy)"
   },
-  "moveSelectionToNewChildGroupTooltip$other": {
+  "moveSelectionToNewChildGroupTooltip_other": {
     "message": "Move $1 selected items to a new child group (hold $2 to copy)"
   },
   "untitled": {

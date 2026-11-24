@@ -19,10 +19,14 @@ export default class Service<K extends Proto.Key, V extends Proto.Value>
     db_name: string,
     store_name: string,
   ): Promise<Service<K, V>> {
-    // Magical incantation to make sure the browser doesn't spontaneously
-    // delete our store.
-    if (!(await navigator.storage.persisted())) {
-      await navigator.storage.persist();
+    // Ask the browser to keep our store, where supported.  This is NOT
+    // available in Chrome's MV3 service worker (workers lack
+    // navigator.storage); Chrome's `unlimitedStorage` permission already
+    // exempts us from eviction, and UI pages re-issue the request.
+    if (navigator.storage?.persist) {
+      if (!(await navigator.storage.persisted())) {
+        await navigator.storage.persist();
+      }
     }
 
     return new Service(
