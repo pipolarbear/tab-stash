@@ -48,7 +48,7 @@ export function $ts(
     ]);
 
     if (val) return val;
-    else console.warn(`Missing translation for key: ${keyBase}.${category}`);
+    else console.warn(`Missing translation for key: ${keyBase}_${category}`);
   } catch (e) {
     console.warn(e);
   }

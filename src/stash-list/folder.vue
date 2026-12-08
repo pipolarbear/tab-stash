@@ -714,10 +714,10 @@ export default defineComponent({
         await the.model.restoreTabs(this.leafChildren, {
           groupTitle: shouldRestoreToTabGroup(ev) ? this.title : undefined,
           background: bgKeyPressed(ev),
-          beforeClosing: () =>
+          deleteAfter:
             this.leafChildren.length === this.folder.children.length
-              ? the.model.deleteBookmarkTree(this.folder)
-              : the.model.deleteItems(this.leafChildren),
+              ? {type: "tree", folderId: this.folder.id}
+              : {type: "items"},
         });
       });
     },
@@ -735,7 +735,7 @@ export default defineComponent({
           title = genDefaultFolderName(new Date(this.folder.dateAdded || 0));
         }
 
-        await the.model.bookmarks.rename(this.folder, title);
+        await the.model.renameBookmark(this.folder, title);
       });
     },
 

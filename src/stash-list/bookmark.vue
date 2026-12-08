@@ -19,6 +19,7 @@
       'no-match': !filterInfo.isMatching,
     }"
     :title="bookmark.title"
+    :data-container-color="related_container_color"
   >
     <item-icon
       :class="{
@@ -132,6 +133,29 @@ export default defineComponent({
       );
     },
 
+    related_container_color(): string | undefined {
+      const containers = the.model.containers;
+
+      // Reduce here has three states:
+      //   undefined: We'll set the state if the tab isn't hidden and there's
+      //     a container color associated with this tab.
+      //   null: We had a container color in the state, but then we saw
+      //     a different one.
+      //   string: One or more tabs with a container color, and all
+      //     set to the same color.
+      const container_color = this.relatedTabs.reduce(
+        (prev: string | undefined | null, t: Tab) => {
+          if (t.hidden || prev === null || t.cookieStoreId === undefined)
+            return prev;
+          const cc = containers.container(t.cookieStoreId)?.color;
+          if (!cc) return prev;
+          return prev === undefined || cc === prev ? cc : null;
+        },
+        undefined,
+      );
+      return container_color ?? undefined;
+    },
+
     tabState(): RelatedTabState {
       let open: boolean = false,
         active: boolean = false,
@@ -226,14 +250,14 @@ export default defineComponent({
         const bg = bgKeyPressed(ev);
         await the.model.restoreTabs([this.bookmark], {
           background: bg,
-          beforeClosing: () => the.model.deleteBookmark(this.bookmark),
+          deleteAfter: {type: "items"},
         });
       });
     },
 
     rename(newName: string) {
       return the.model.attempt(async () => {
-        await the.model.bookmarks.rename(
+        await the.model.renameBookmark(
           this.bookmark,
           newName || this.defaultTitle,
         );

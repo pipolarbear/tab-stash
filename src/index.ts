@@ -1,15 +1,17 @@
-/* c8 ignore start -- main entry point for the background service worker */
+/* c8 ignore start -- main entry point for the background worker/page */
 
-import "./util/chrome-compat.js";
-
-import type {Menus} from "webextension-polyfill";
 import browser from "webextension-polyfill";
 
-import type {Model} from "./model/index.js";
-import {copyIf} from "./model/index.js";
+import {setupMenus, type MenuLabels} from "./background/menus.js";
+import {copyIf, type Model} from "./model/index.js";
 import type {ShowWhatOpt, StashWhatOpt} from "./model/options.js";
 import type {Tab} from "./model/tabs.js";
+import {platform} from "./platform/index.js";
 import service_model from "./service-model.js";
+import {
+  showSideUiMenuLabel,
+  showStashedTabsMenuLabel,
+} from "./ui/platform-strings.js";
 import {
   backingOff,
   filterMap,
@@ -20,125 +22,82 @@ import {
 import {registry} from "./util/nanoservice/index.js";
 import {logErrorsFrom} from "./util/oops.js";
 
-// Register the onConnect listener synchronously so UI contexts (side panel,
-// popup, tab) can connect to the background's services as soon as the service
-// worker starts--MV3 may wake the worker precisely to deliver such a
-// connection.
+// Register the nanoservice onConnect listener synchronously: in an MV3 service
+// worker, UI contexts (side panel, popup, tab) may connect as soon as the
+// worker starts.
 registry.start();
 
-// The model loads asynchronously (it reads bookmarks/tabs and opens IndexedDB
-// databases).  We create the promise at module-load time and register all event
-// listeners synchronously, dispatching to this promise.  This is required for
-// MV3 service workers: Chrome may wake the worker up for any of these events,
-// and the listeners must already be registered when the event is dispatched.
+// The model loads asynchronously.  Create the promise at module-load time and
+// register all event listeners synchronously below--MV3 service workers may be
+// woken for any of these events, and listeners must already be registered when
+// the event is dispatched.
 const modelReady: Promise<Model> = service_model();
 
 // ---------------------------------------------------------------------------
 // Menus
 // ---------------------------------------------------------------------------
 
-function menu(
-  idprefix: string,
-  contexts: Menus.ContextType[],
-  def: string[][],
-) {
-  // Only create menus in contexts this browser understands.
-  const allowed_ctxs = Object.values(
-    (<any>browser.contextMenus).ContextType || [
-      "action",
-      "page",
-      "link",
-      "image",
-      "editable",
-      "frame",
-      "selection",
-    ],
-  );
-  contexts = contexts.filter(x => allowed_ctxs.includes(x));
+const has_side_ui = platform.capabilities.sideUi !== null;
 
-  let sep_count = 0;
-  for (let [id, title] of def) {
-    if (id) {
-      browser.contextMenus.create({contexts, title, id: idprefix + id});
-    } else {
-      // MV3 requires every context menu item (including separators) to have
-      // an explicit id.
-      browser.contextMenus.create({
-        contexts,
-        type: "separator",
-        enabled: false,
-        id: `${idprefix}sep${sep_count++}`,
-      });
-    }
-  }
-}
+const menu_labels: MenuLabels = {
+  showTab: showStashedTabsMenuLabel(),
+  showSideUi: has_side_ui ? showSideUiMenuLabel() : "",
+  stashAll: $t("stashTabsMenu"),
+  stashPinned: $t("stashPinnedTabsMenu"),
+  stashOne: $t("stashThisTabMenu"),
+  stashOneNewGroup: $t("stashThisTabToNewGroupMenu"),
+  copyAll: $t("copyTabsToStashMenu"),
+  copyOne: $t("copyThisTabToStashMenu"),
+  options: $t("optionsMenu"),
+};
 
-const has_side_ui = !!browser.sidebarAction || !!(browser as any).sidePanel;
-const SHOW_TAB_NAME = has_side_ui
-  ? $t("showStashedTabsInTabMenu")
-  : $t("showStashedTabsMenu");
-const SHOW_SIDE_NAME = $t("showStashedTabsInSidebarMenu");
-
-menu(
-  "1:",
-  ["page"],
-  [
-    ["show_tab", SHOW_TAB_NAME],
-    ...(has_side_ui ? [["show_side_panel", SHOW_SIDE_NAME]] : []),
-    ["", ""],
-    ["stash_all", $t("stashTabsMenu")],
-    ["stash_pinned", $t("stashPinnedTabsMenu")],
-    ["stash_one", $t("stashThisTabMenu")],
-    ["stash_one_newgroup", $t("stashThisTabToNewGroupMenu")],
-    ["", ""],
-    ["copy_all", $t("copyTabsToStashMenu")],
-    ["copy_one", $t("copyThisTabToStashMenu")],
-    ["", ""],
-    ["options", $t("optionsMenu")],
+// Only create menus in contexts this browser understands.
+const allowed_contexts = Object.values(
+  (<any>browser.contextMenus).ContextType || [
+    "all",
+    "page",
+    "frame",
+    "selection",
+    "link",
+    "editable",
+    "image",
+    "video",
+    "audio",
+    "browser_action",
+    "page_action",
+    "action",
+    "tab",
+    "tools_menu",
   ],
-);
+).map(String);
 
-// These should only have like 6 items each
-menu(
-  "2:",
-  ["action"],
-  [
-    ["show_tab", SHOW_TAB_NAME],
-    ...(has_side_ui ? [["show_side_panel", SHOW_SIDE_NAME]] : []),
-    ["", ""],
-    ["stash_all", $t("stashTabsMenu")],
-    ["stash_pinned", $t("stashPinnedTabsMenu")],
-    ["copy_all", $t("copyTabsToStashMenu")],
-  ],
-);
+// Menu creation is async (it clears stale MV3 worker-restart leftovers first);
+// it is not an event listener, so it does not need to be synchronous.
+setupMenus({
+  contextMenus: browser.contextMenus,
+  groups: platform.menus.groups,
+  labels: menu_labels,
+  hasSideUi: has_side_ui,
+  allowedContexts: allowed_contexts,
+}).catch(console.error);
 
 // ---------------------------------------------------------------------------
-// Command handlers (all of these need the model, so they are constructed once
-// the model is available)
+// Command handlers (constructed once the model is available)
 // ---------------------------------------------------------------------------
 
 function makeCommands(model: Model) {
   const commands: {[key: string]: (t?: Tab) => Promise<void>} = {
-    async show_side_panel() {
-      const sidePanel = (browser as any).sidePanel;
-      if (!sidePanel) {
-        await commands.show_tab();
-        return;
-      }
-      await open_side_panel();
+    async show_side_ui() {
+      if (!has_side_ui) return commands.show_tab();
+      await platform.sideUi.open();
     },
 
     async show_popup() {
-      // Ugh, this hack where we set and then clear the popup is necessary
-      // because if the (Chrome) browser thinks ANY popup is set, either
-      // programmatically or thru manifest.json, it will just show the popup
-      // rather than running the action.onClicked callback (which might do
-      // other things besides setting the popup).
       try {
-        await browser.action.setPopup({popup: "stash-list.html?view=popup"});
-        await browser.action.openPopup();
+        await platform.action.setPopup("stash-list.html?view=popup");
+        await platform.action.openPopup();
       } finally {
-        await browser.action.setPopup({popup: ""});
+        await platform.action.setPopup("");
       }
     },
 
@@ -200,26 +159,21 @@ function makeCommands(model: Model) {
   };
 
   // Shows the Tab Stash UI in the manner requested by /show_what/.  NOTE that
-  // to be able to open the side panel (or popup), this function must be invoked
-  // in a user-initiated event handler context BEFORE any async operations are
-  // done.
+  // side-UI opens must happen before the first `await` (see the event handlers
+  // below); this is a fallback for calls made outside a gesture context.
   function show_something(show_what?: ShowWhatOpt) {
     switch (show_what) {
       case "none":
         break;
-
       case "tab":
         model.attempt(commands.show_tab);
         break;
-
       case "popup":
         model.attempt(commands.show_popup);
         break;
-
-      case "sidepanel":
-        model.attempt(commands.show_side_panel);
+      case "sidebar":
+        model.attempt(commands.show_side_ui);
         break;
-
       default:
         show_setup_page();
         break;
@@ -271,62 +225,21 @@ function makeCommands(model: Model) {
 }
 
 // ---------------------------------------------------------------------------
-// Side panel support
-//
-// Chrome requires `sidePanel.open()` to be called within a user gesture (e.g.
-// a keyboard shortcut, context-menu click, or action click).  Waiting for the
-// model (which loads asynchronously) before calling it would consume that
-// gesture, so we track what we need synchronously:
-//   - the most recently focused window id (for the keyboard shortcut), and
-//   - the current "action button → show" preference (for the action click).
+// Gesture-sensitive state
 // ---------------------------------------------------------------------------
+// Chrome requires sidePanel.open() to be called within a user gesture; waiting
+// for the model (which loads asynchronously) would consume the gesture.  Track
+// what we need synchronously: the focused window id, and the user's "show"
+// settings.
 
 let focused_window_id: number | undefined;
 let cached_action_show: ShowWhatOpt | undefined;
 let cached_open_stash_in: ShowWhatOpt | undefined;
 
-// Chrome requires `sidePanel.open()` to specify a windowId (or tabId), and to
-// be called within a user gesture.  We therefore always resolve a window id
-// before opening, never calling `sidePanel.open({})`.
-async function open_side_panel(win_id?: number): Promise<void> {
-  const sidePanel = (browser as any).sidePanel;
-  if (!sidePanel) return;
-
-  let windowId = win_id ?? focused_window_id;
-  if (windowId === undefined) {
-    try {
-      windowId = (await browser.windows.getLastFocused({populate: false})).id;
-    } catch (e) {
-      console.log("open_side_panel: no focused window", e);
-      return;
-    }
-  }
-
-  await sidePanel.open({windowId}).catch(console.log);
-}
-
-// Chrome has no sidePanel.toggle() and no reliable way to ask whether the
-// panel is currently open, so we implement toggling as: call open() (a no-op
-// if the panel is already open, and it must be called synchronously to keep
-// the user gesture), then message the panel to close itself if it is open.
-// If the panel was closed, there is no receiver for the message and it is
-// ignored, leaving the freshly-opened panel open.
-function toggle_side_panel(win_id?: number): void {
-  open_side_panel(win_id).catch(console.log);
-  browser.runtime
-    .sendMessage({type: "tab-stash:close-side-panel"})
-    .catch(() => {});
-}
-
 browser.windows.onFocusChanged.addListener(win_id => {
-  if (win_id !== browser.windows.WINDOW_ID_NONE) {
-    focused_window_id = win_id;
-  }
+  if (win_id !== browser.windows.WINDOW_ID_NONE) focused_window_id = win_id;
 });
 
-// Track the most recently focused window as early as possible (independent of
-// the model), so the keyboard-shortcut handler below always has a window id to
-// open the side panel in.
 browser.windows
   .getLastFocused({populate: false})
   .then(w => {
@@ -342,36 +255,33 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
   // #cast We only ever create menu items with string IDs
   const cmd = (<string>info.menuItemId).replace(/^[^:]*:/, "");
 
-  // Opening the side panel needs the user gesture, so handle it synchronously
+  // Opening the side UI needs the user gesture, so handle it synchronously
   // (before any async model loading).
-  if (cmd === "show_side_panel") {
-    if ((browser as any).sidePanel) {
-      open_side_panel(tab?.windowId).catch(console.log);
+  if (cmd === "show_side_ui") {
+    if (has_side_ui) {
+      platform.sideUi.open(tab?.windowId).catch(console.log);
       return;
     }
-  } else if (cached_open_stash_in === "sidepanel") {
-    // A stash command whose "open stash in" preference is the side panel:
-    // open the panel now to preserve the click gesture.
-    open_side_panel(tab?.windowId).catch(console.log);
+  } else if (has_side_ui && cached_open_stash_in === "sidebar") {
+    // A stash command whose "open stash in" preference is the side UI: open it
+    // now to preserve the gesture.
+    platform.sideUi.open(tab?.windowId).catch(console.log);
   }
 
   modelReady
     .then(model => {
       const {commands} = makeCommands(model);
-      console.assert(!!commands[cmd]);
-      const t = tab?.id ? model.tabs.tab(tab?.id) : undefined;
+      const t = tab?.id ? model.tabs.tab(tab.id) : undefined;
       return commands[cmd](t);
     })
     .catch(console.log);
 });
 
-browser.action.onClicked.addListener(tab => {
-  // If the user has configured the action button to show the side panel, open
-  // it now (synchronously, preserving the click gesture), then stash below.
-  const show_panel = cached_action_show === "sidepanel";
-  if (show_panel) {
-    open_side_panel(tab.windowId).catch(console.log);
-  }
+platform.action.onActionClicked(tab => {
+  // If the user has configured the toolbar button to show the side UI, open it
+  // now (synchronously, preserving the gesture), then stash below.
+  const show_panel = has_side_ui && cached_action_show === "sidebar";
+  if (show_panel) platform.sideUi.open(tab.windowId).catch(console.log);
 
   modelReady
     .then(async model => {
@@ -383,7 +293,7 @@ browser.action.onClicked.addListener(tab => {
         show_setup_page();
         return;
       }
-      if (!(show_panel && opts.browser_action_show === "sidepanel")) {
+      if (!(show_panel && opts.browser_action_show === "sidebar")) {
         show_something(opts.browser_action_show);
       }
       await stash_something({
@@ -394,11 +304,24 @@ browser.action.onClicked.addListener(tab => {
     .catch(console.log);
 });
 
+platform.action.onPageActionClicked?.(tab => {
+  modelReady
+    .then(async model => {
+      const {commands, show_setup_page} = makeCommands(model);
+      if (!model.options.sync.state.open_stash_in) {
+        // User hasn't decided what this button should do yet
+        show_setup_page();
+        return;
+      }
+      await commands.stash_one(model.tabs.tab(tab.id!));
+    })
+    .catch(console.log);
+});
+
 browser.commands.onCommand.addListener(command => {
   if (command === "open-side-panel") {
     // Toggle: open the side panel if it's closed, close it if it's open.
-    toggle_side_panel();
-    return;
+    platform.sideUi.toggle(focused_window_id).catch(console.log);
   }
 });
 
@@ -413,8 +336,8 @@ let managed_urls: Set<string> | undefined;
 const close_removed_bookmarks = backingOff(() =>
   modelReady
     .then(async model => {
-      // Garbage-collect hidden tabs by diffing the old and new sets of URLs
-      // in the tree.
+      // Garbage-collect hidden tabs by diffing the old and new sets of URLs in
+      // the tree.
       if (managed_urls === undefined) {
         managed_urls = await model.bookmarks.urlsInStash();
         return;
@@ -442,8 +365,8 @@ browser.bookmarks.onMoved.addListener(close_removed_bookmarks);
 browser.bookmarks.onRemoved.addListener(close_removed_bookmarks);
 
 // ---------------------------------------------------------------------------
-// Periodic background jobs (via chrome.alarms, since setTimeout is unreliable
-// in a service worker which may be suspended at any time).
+// Periodic background jobs (via browser.alarms, since setTimeout is unreliable
+// in an MV3 service worker that may be suspended at any time).
 // ---------------------------------------------------------------------------
 
 // The model is stored here once loaded, so the (parameterless) periodic-job
@@ -452,6 +375,7 @@ let bgModel: Model | undefined;
 
 const discard_old_hidden_tabs = nonReentrant(async () => {
   if (!bgModel) return;
+  if (!platform.capabilities.tabHiding) return; // no hidden tabs to discard
   if (!bgModel.options.local.state.autodiscard_hidden_tabs) return;
 
   const now = Date.now();
@@ -494,9 +418,7 @@ const run_gc = nonReentrant(async () => {
 
 function updateDiscardAlarm(interval_min: number) {
   const period = Math.max(1, Math.round(interval_min));
-  return browser.alarms.create("discard-old-hidden-tabs", {
-    periodInMinutes: period,
-  });
+  browser.alarms.create("discard-old-hidden-tabs", {periodInMinutes: period});
 }
 
 browser.alarms.onAlarm.addListener(alarm => {
@@ -512,9 +434,8 @@ browser.alarms.onAlarm.addListener(alarm => {
 // ---------------------------------------------------------------------------
 
 modelReady
-  .then(async loaded => {
-    const model: Model = loaded;
-    bgModel = loaded;
+  .then(async model => {
+    bgModel = model;
     (<any>globalThis).model = model;
 
     //
@@ -526,9 +447,7 @@ modelReady
     indexedDB.deleteDatabase("cache:bookmarks");
 
     //
-    // Initialize our synchronous caches (used by gesture-sensitive handlers).
-    // (focused_window_id is already tracked at startup and via
-    // onFocusChanged; here we just cache the option values.)
+    // Initialize the synchronous caches used by the gesture-sensitive handlers.
     //
 
     cached_action_show = model.options.sync.state.browser_action_show;
@@ -540,8 +459,8 @@ modelReady
 
     // Tag hidden tabs which were hidden before upgrading to a version of Tab
     // Stash that keeps track of which tabs it was responsible for hiding.
-    // (In browsers that support tab hiding; on Chrome browser.tabs.hide is
-    // undefined and this just records the migration flag.)
+    // (In browsers that support tab hiding; elsewhere this just records the
+    // migration flag.)
     if (!model.options.local.state.migrated_tab_markers_applied) {
       logErrorsFrom(async () => {
         if (!!browser.tabs.hide && model.bookmarks.stash_root.value) {
@@ -564,53 +483,46 @@ modelReady
     }
 
     //
-    // Configure the action button (popup vs. onClicked handling).
+    // Configure the toolbar button (popup vs. onClicked handling).
     //
 
     function setupPopup() {
       model.attempt(async () => {
-        if (model.options.sync.state.browser_action_show === "popup") {
-          await browser.action.setPopup({popup: "stash-list.html?view=popup"});
-        } else {
-          await browser.action.setPopup({popup: ""});
-        }
+        const popup =
+          model.options.sync.state.browser_action_show === "popup"
+            ? "stash-list.html?view=popup"
+            : "";
+        await platform.action.setPopup(popup);
       });
     }
     setupPopup();
     model.options.sync.onChanged.addListener(setupPopup);
 
-    // Check which options are selected for the action button, and change its
-    // title accordingly.
-    model.options.sync.onChanged.addListener(opts =>
-      model.attempt(async () => {
-        function getTitle(stash?: StashWhatOpt): string {
-          switch (stash) {
-            case "all":
-              return $t("stashAllTabs");
-            case "single":
-              return $t("stashThisTab");
-            case "none":
-              return $t("showStashedTabsTooltip");
-            default:
-              return $t("setUpTabStashTooltip");
-          }
-        }
+    //
+    // Keep the toolbar button's title in sync with the stash setting.
+    //
 
-        await browser.action.setTitle({
-          title: getTitle(opts.state.browser_action_stash),
-        });
-      }),
-    );
-
-    // Keep the discard alarm in sync with the (possibly changed) interval.
-    await updateDiscardAlarm(
-      model.options.local.state.autodiscard_interval_min,
-    );
-    model.options.local.onChanged.addListener(opts =>
+    function getTitle(stash?: StashWhatOpt): string {
+      switch (stash) {
+        case "all":
+          return $t("stashAllTabs");
+        case "single":
+          return $t("stashThisTab");
+        case "none":
+          return $t("showStashedTabsTooltip");
+        default:
+          return $t("setUpTabStashTooltip");
+      }
+    }
+    function setupTitle() {
       model.attempt(() =>
-        updateDiscardAlarm(opts.state.autodiscard_interval_min),
-      ),
-    );
+        platform.action.setTitle(
+          getTitle(model.options.sync.state.browser_action_stash),
+        ),
+      );
+    }
+    setupTitle();
+    model.options.sync.onChanged.addListener(setupTitle);
 
     //
     // Check for a fresh install and note which version we are, so we can notify
@@ -629,7 +541,14 @@ modelReady
     // Setup periodic background jobs (and run GC once at startup).
     //
 
-    await browser.alarms.create("gc", {periodInMinutes: 24 * 60});
+    updateDiscardAlarm(model.options.local.state.autodiscard_interval_min);
+    model.options.local.onChanged.addListener(opts =>
+      model.attempt(async () => {
+        updateDiscardAlarm(opts.state.autodiscard_interval_min);
+      }),
+    );
+
+    browser.alarms.create("gc", {periodInMinutes: 24 * 60});
     run_gc().catch(console.log);
   })
   .catch(console.error);

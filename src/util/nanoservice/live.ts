@@ -30,11 +30,10 @@ export class SvcRegistry {
   private listener = (port: RTPort) => {
     const svc = this.services.get(port.name);
     if (!svc) {
-      // The service isn't registered yet (e.g. the service worker just
-      // started and is still initializing its services).  Drop the
-      // connection: the client side will see the disconnect, reconnect,
-      // and by then the service should be registered.  (If we instead
-      // ignored the connection, the client's requests would hang forever.)
+      // The service isn't registered yet (e.g. the MV3 service worker just
+      // started and is still initializing).  Drop the connection: the client
+      // sees the disconnect, reconnects, and by then the service should be
+      // registered.  (Ignoring it would make the client's requests hang.)
       trace(
         `[listener] dropped connection for unregistered service ${port.name}`,
       );
@@ -67,9 +66,8 @@ export class SvcRegistry {
   }
 
   /** Register the onConnect listener (idempotently).  In MV3 service workers
-   * this must happen synchronously during startup, so that we never miss a
-   * connection from a UI context (side panel, popup, tab) that starts up while
-   * the worker is still initializing. */
+   * this must happen synchronously during startup, before the first `await`, so
+   * connections from UI contexts aren't missed. */
   start() {
     if (this.listening) return;
     this.listening = true;
@@ -162,8 +160,8 @@ export class Port<S extends Send, R extends Send> implements NanoPort<S, R> {
         this.port.postMessage({tag, request} as RequestEnvelope<S>);
       } catch (e) {
         // Force-disconnect the port because it's probably in an invalid
-        // state, and the caller needs to recover.  Surface a retryable
-        // error so that clients can reconnect and re-send.
+        // state, and the caller needs to recover.  Surface a retryable error
+        // so clients can reconnect and re-send.
         this.disconnect();
         reject(new NanoDisconnectedError(this.name, tag));
         return;

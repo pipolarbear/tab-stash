@@ -4,17 +4,18 @@ import browser from "webextension-polyfill";
 
 import the from "../globals-ui.js";
 import launch from "../launch-vue.js";
+import {CLOSE_SIDE_PANEL_MSG} from "../platform/types.js";
 
 import Main from "../stash-list/index.vue";
 
 // Allow the background to toggle the side panel closed: Chrome's sidePanel API
 // provides no way for the background to close a panel it opened, so the panel
-// closes itself on request (see toggle_side_panel() in index.ts).
+// closes itself on request (see chrome.ts).
 browser.runtime.onMessage.addListener((msg: unknown) => {
   if (
     msg &&
     typeof msg === "object" &&
-    (msg as any).type === "tab-stash:close-side-panel"
+    (msg as any).type === CLOSE_SIDE_PANEL_MSG
   ) {
     window.close();
   }

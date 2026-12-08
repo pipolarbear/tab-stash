@@ -1,4 +1,4 @@
-# Large image files for the store listing
+# Large image files for the AMO listing
 marketing
 
 # Website
@@ -12,6 +12,9 @@ dist
 dist-chrome
 coverage
 
+# Local test scratch (Playwright profiles, etc.)
+tmp
+
 # Generated analysis output
 graphify-out
 
@@ -19,7 +22,6 @@ graphify-out
 releases/tab-stash-src-*
 releases/tab-stash-*.zip
 releases/tab-stash-src-*.tar.gz
-tab-stash-chrome.zip
 
 # Data related to issues on GitHub
 issues

@@ -46,7 +46,7 @@ export type StorableDefEntry<T extends StorableValue> = {
 };
 
 // Allowed types (for each "is" property in the map above) are based on MDN's
-// documentation (and browser experimentation).
+// documentation (and experimentation with Firefox).
 export type StorableValue =
   undefined | null | boolean | number | string | StorableValue[];
 

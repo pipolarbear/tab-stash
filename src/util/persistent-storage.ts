@@ -10,10 +10,9 @@
  * Chrome: `navigator.storage.persist()` is NOT exposed in the extension
  * service worker (it is not available in workers at all), but it IS available
  * in extension pages (side panel, options, popup, tab), and storage is shared
- * across the extension origin.  In addition, the `unlimitedStorage`
- * permission (which Tab Stash declares) already exempts the extension from
- * both quota restrictions and eviction, so this call is best-effort
- * belt-and-suspenders rather than a hard requirement.
+ * across the extension origin.  In addition, the `unlimitedStorage` permission
+ * already exempts the extension from both quota restrictions and eviction, so
+ * this call is best-effort belt-and-suspenders rather than a hard requirement.
  */
 export async function requestPersistentStorage(): Promise<void> {
   try {

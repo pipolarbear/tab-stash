@@ -1,18 +1,11 @@
 # Tab Stash
 
-[![ci](https://github.com/josh-berry/tab-stash/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/josh-berry/tab-stash/actions?query=branch%3Amaster+)
-[![codecov](https://codecov.io/gh/josh-berry/tab-stash/branch/master/graph/badge.svg)](https://codecov.io/gh/josh-berry/tab-stash)
+[![ci](https://github.com/pipolarbear/tab-stash/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/pipolarbear/tab-stash/actions?query=branch%3Amaster+)
+[![codecov](https://codecov.io/gh/pipolarbear/tab-stash/branch/master/graph/badge.svg)](https://codecov.io/gh/pipolarbear/tab-stash)
 
-This is a Chrome port of Josh Berry's great work, ported to Chrome/Brave/Edge. I
-was missing it in my Brave browser, as I found all the Chrome alternatives
-lacking.
-
-```text
-
-Imitation is the sincerest form of flattery that mediocrity can pay to greatness.
-```
-
-Oscar Wilde
+This is the cross-browser fork of
+[Josh Berry's Tab Stash](https://github.com/josh-berry/tab-stash), maintained at
+[pipolarbear/tab-stash](https://github.com/pipolarbear/tab-stash).
 
 Can't keep all your tabs straight? Need to clear your plate, but want to come
 back to your tabs later?
@@ -25,49 +18,66 @@ restore just the tabs or groups you want.
 
 <img src="docs/screenshot.png" alt="Screenshot" width="100%"/>
 
+## Browser support
+
+This branch builds both **Firefox** (Manifest V2) and **Chrome-based browsers**
+(Chrome, Edge, Brave; Manifest V3) from one source tree. See
+[`CROSS_BROWSER.md`](CROSS_BROWSER.md) for the capability matrix, UI/UX
+differences, and test matrix.
+
 ## Want to give it a try?
 
-Install Tab Stash from the [Chrome Web Store]!
+- **Firefox:** install the upstream Tab Stash from [Mozilla Add-Ons][amo], or
+  build this fork (`dist/firefox`).
+- **Chrome / Edge / Brave:** build this fork (`dist/chrome`), or install from
+  the [Chrome Web Store][cws].
 
-[Chrome Web Store]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
+[amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
+[cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
 
 ## Build and Packaging Instructions
 
-You'll need a UNIX-like system (e.g. Mac or Linux) to build Tab Stash.
-Unfortunately, building on Windows is not supported due to the multiple build
-steps involved (although patches to make the build more cross-platform are
-welcome). Here's what you need to do:
+You'll need Node.js and `npm` (the latest "Current" or "LTS" release), plus
+[ImageMagick](https://imagemagick.org/) (`convert` on your PATH) to rasterize
+toolbar icons. A UNIX-like system (macOS or Linux) is recommended.
 
-1. Install dependencies. You can use the handy `scripts/build.mjs` script to do
-   it automatically on supported OSes/distros (latest macOS and Ubuntu 22.04 are
-   known to work). Or if you prefer to do it manually, install the following:
-   - Node.js and `npm` (the latest "Current" or "LTS" release)
+1. Install dependencies: `npm install`.
 
-   - Inkscape version 1.0 or newer--the CLI must be available as `inkscape` in
-     your PATH. (Note that Inkscape is known _not_ to work when installed via
-     `snap`; if you're on Ubuntu, please install it with `apt-get` instead.)
+2. **To build a debug/development version:** Run `npm run build:dev` (both
+   targets), or `npm run build:firefox:dev` / `npm run build:chrome:dev` for
+   one target.
 
-2. **To build a debug/development version:** Run `npm run build:dev`. (You can
-   use `-j<...>` if you want for a parallel build.)
-
-3. **To build a release version (for packaging or review):**
-   1. Make sure your source tree has no uncommitted changes (`git status` should
-      say, `nothing to commit, working tree clean`).
-
-   2. `git checkout` the tag for the version you want to build.
-
-   3. Run `npm run build`. (You can use `-j<...>` if you want for a parallel
-      build.)
+3. **To build a release version:** Run `npm run build` (both targets).
 
 4. You'll get the following artifacts:
-   - `dist`: The unpacked Chrome extension
+   - `dist/firefox`: The unpacked Firefox extension (Manifest V2)
 
-   - (release builds only) `releases/tab-stash-X.XX-hhhhhhh.zip`: The packed
-     Chrome extension (this is what gets uploaded to the Chrome Web Store)
+   - `dist/chrome`: The unpacked Chrome extension (Manifest V3)
 
-   - (release builds only) `releases/tab-stash-src-X.XX-hhhhhhh.tar.gz`: A clean
-     git checkout of the source tree for the release (also for uploading to the
-     Chrome Web Store)
+   - `npm run package:firefox` / `npm run package:chrome`: Zipped release
+     packages in `releases/`, named with the version (e.g.
+     `tab-stash-firefox-3.5.1.zip`)
+
+The extension version is defined once, in `package.json`. The source manifests
+(`assets/manifest.json` and `assets/manifest.chrome.json`) are version-less
+templates; the build injects the `package.json` version into each built
+`manifest.json`. Bump it with `npm version x.y.z --no-git-tag-version`, then
+`npm run check:built-manifests` after a build to verify both artifacts.
+
+Other useful commands:
+
+- `npm test` — unit tests (Node + mock browser)
+- `npm run typecheck` — TypeScript type-check
+- `npm run check:i18n` / `npm run check:manifests` — locale/manifest validation
+- `npm run check:built-manifests` — verify built manifests match
+  `package.json` (run after a build)
+- `npm run test:smoke:chrome` — real-Chromium smoke test (needs a display;
+  use `xvfb-run -a` on headless CI)
+- `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)
+- `npm run lint:firefox` — `web-ext lint` on `dist/firefox`
+
+If you use [`just`](https://github.com/casey/just), the same tasks are available
+as `just dev`, `just dist`, `just check`, `just smoke`, and `just package`.
 
 ## Want to help out?
 
@@ -83,14 +93,13 @@ You're more than welcome to do so according to the terms of the
 [license](LICENSE), and I'm happy to work with you to make sure Tab Stash users
 have a great experience on your platform. I do have a couple requests, though:
 
-- Please _only_ ship release packages that are built using `npm run build` per
-  the instructions above. Debug builds may cause performance problems or include
-  other changes that make for a poor user experience.
+- Please _only_ ship release packages that are built using `npm run build` (and
+  `npm run package:firefox` / `package:chrome`) per the instructions above.
+  Debug builds may cause performance problems or include other changes that make
+  for a poor user experience.
 
 - If you find it necessary to apply patches to Tab Stash, please work with me
   _ahead of time_ to get your proposed changes merged into a release. I
-  unfortunately cannot provide support to users running patched builds. (If your
-  patch introduces a bug, it's going to cause a lot of headache for the user
-  only for me to have to tell them to install the official version.)
-
-[Chrome Web Store]: https://chromewebstore.google.com/
+  unfortunately cannot provide support to users running patched builds. (If
+  your patch introduces a bug, it's going to cause a lot of headache for the
+  user only for me to have to tell them to install the official version.)

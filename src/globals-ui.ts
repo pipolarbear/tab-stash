@@ -7,6 +7,7 @@ import {KVSCache} from "./datastore/kvs/index.js";
 import type {BookmarkMetadata} from "./model/bookmark-metadata.js";
 import type {Favicon} from "./model/favicons.js";
 import * as M from "./model/index.js";
+import {ModelCommandClient} from "./model/remote.js";
 import {resolveNamed} from "./util/index.js";
 import {tracersEnabled} from "./util/debug.js";
 import {requestPersistentStorage} from "./util/persistent-storage.js";
@@ -75,8 +76,10 @@ export async function initTheGlobals() {
       : {os: "unknown"},
     version: {version: browser.runtime.getManifest().version},
 
+    browser_settings: M.BrowserSettings.Model.live(),
     options: M.Options.Model.live(),
     tabs: M.Tabs.Model.from_browser(), // TODO load from cache
+    containers: M.Containers.Model.from_browser(),
     bookmarks: M.Bookmarks.Model.from_browser(), // TODO load from cache
     deleted_items: new M.DeletedItems.Model(
       new KVSClient<string, M.DeletedItems.SourceValue>("deleted_items"),
@@ -97,6 +100,8 @@ export async function initTheGlobals() {
         new KVSClient<string, BookmarkMetadata>("bookmark-metadata"),
       ),
     ),
+    // UI contexts delegate mutations to the background service worker.
+    remote: new ModelCommandClient(),
   });
 
   // Hack to allow manual selection of the window to track, for debugging purposes

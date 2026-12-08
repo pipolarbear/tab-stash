@@ -3,6 +3,7 @@
  * be used both in unit/mock tests and in tests run against a real browser.
  */
 
+import {isChrome} from "../mock/browser/mode.js";
 import {expect} from "chai";
 import browser, {
   type Bookmarks,
@@ -127,7 +128,7 @@ const BOOKMARKS = {
           children: [
             // The indexes in big_stash are intentionally corrupt/inconsistent
             // with their actual positions in the folder, to simulate some
-            // common corruptions I've seen in browser bookmarks DBs (both
+            // common corruptions I've seen in Firefox's bookmarks DB (both
             // duplicate indexes and negative indexes).
             {_index: -2, id: "one", title: "One", url: `${B}#1`},
             {_index: -1, id: "two", title: "Two", url: `${B}#2`},
@@ -337,7 +338,7 @@ export async function make_tabs(): Promise<TabFixture> {
         await events.next(browser.tabs.onHighlighted);
       }
 
-      if (t.hidden) {
+      if (t.hidden && !isChrome()) {
         await browser.tabs.hide([tab.id!]);
         await events.next(browser.tabs.onUpdated);
         tab.hidden = true;

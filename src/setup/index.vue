@@ -74,16 +74,16 @@
 
       <p>
         <label
-          v-if="options.hasSidePanel()"
-          :class="{disabled: !options.canBrowserActionShow('sidepanel')}"
+          v-if="options.hasSideUi()"
+          :class="{disabled: !options.canBrowserActionShow('sidebar')}"
           ><input
             type="radio"
             name="browser_action_show"
-            value="sidepanel"
+            value="sidebar"
             v-model="browser_action_show"
-            :disabled="!options.canBrowserActionShow('sidepanel')"
+            :disabled="!options.canBrowserActionShow('sidebar')"
           />
-          {{ $t("setupShowSidebar") }}</label
+          {{ setupShowSideText }}</label
         >
       </p>
       <p>
@@ -134,17 +134,17 @@
       <hr />
       <p>
         <span class="icon icon-stash-one" />
-        {{ $t("setupAddressBarContextStash") }}
+        {{ setupAddressBarContextStashText }}
       </p>
 
-      <p v-if="options.hasSidePanel()">
+      <p v-if="options.hasSideUi()">
         <label
           ><input
             type="radio"
             name="open_stash_in"
-            value="sidepanel"
+            value="sidebar"
             v-model="open_stash_in"
-          />{{ $t("setupShowSidebar") }}</label
+          />{{ setupShowSideText }}</label
         >
       </p>
       <p>
@@ -199,11 +199,18 @@ function computedOption<K extends keyof Options.SyncState>(
 </script>
 
 <script setup lang="ts">
+import {
+  setupAddressBarContextStashLabel,
+  setupShowSideUiLabel,
+} from "../ui/platform-strings.js";
 import {$t} from "../util/index.js";
 
 defineProps<{}>();
 
 const options = the.model.options;
+
+const setupShowSideText = setupShowSideUiLabel();
+const setupAddressBarContextStashText = setupAddressBarContextStashLabel();
 
 const browser_action_stash = computedOption("browser_action_stash");
 const browser_action_show = computedOption("browser_action_show");

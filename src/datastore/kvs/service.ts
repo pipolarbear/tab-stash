@@ -19,13 +19,15 @@ export default class Service<K extends Proto.Key, V extends Proto.Value>
     db_name: string,
     store_name: string,
   ): Promise<Service<K, V>> {
-    // NOTE: Firefox requested persistent storage here via
-    // navigator.storage.persist().  That API is not exposed in Chrome's MV3
-    // service worker (it isn't available in workers at all), and the
-    // `unlimitedStorage` permission already exempts the extension from both
-    // quota restrictions and eviction.  We therefore re-issue the persistence
-    // request from extension pages instead (see util/persistent-storage.ts),
-    // where the API is available.
+    // Ask the browser to keep our store, where supported.  This is NOT
+    // available in Chrome's MV3 service worker (workers lack
+    // navigator.storage); Chrome's `unlimitedStorage` permission already
+    // exempts us from eviction, and UI pages re-issue the request.
+    if (navigator.storage?.persist) {
+      if (!(await navigator.storage.persisted())) {
+        await navigator.storage.persist();
+      }
+    }
 
     return new Service(
       await openDB(db_name, 1, {

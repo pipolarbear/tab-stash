@@ -5,8 +5,9 @@
 First off, I'm sorry to hear that! Here are a few things to try, in order from
 easy to hard:
 
-1. If the problem is with the side panel or stash list, close and open the side
-   panel (or Tab Stash tab). This often resolves temporary UI issues and glitches.
+1. If the problem is with the sidebar or side panel (or the stash list), close
+   and reopen it (or the Tab Stash tab). This often resolves temporary UI issues
+   and glitches.
 2. Check the [list of extensions that are known to have problems working with
    Tab Stash](https://github.com/pipolarbear/tab-stash/wiki/Known-Incompatibilities-with-Other-Extensions)
    to make sure the issue is not caused by another extension.

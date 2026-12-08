@@ -5,6 +5,9 @@
   "extensionDescription": {
     "message": "A no-fuss way to save and restore batches of tabs as bookmarks."
   },
+  "openSidePanelCommandDescription": {
+    "message": "Open Tab Stash side panel"
+  },
   "stashThisTab": {
     "message": "Stash this tab"
   },
@@ -33,6 +36,9 @@
     "message": "and"
   },
   "showInSidebar": {
+    "message": "show the stash in the sidebar"
+  },
+  "showInSidePanel": {
     "message": "show the stash in the side panel"
   },
   "showInTab": {
@@ -45,9 +51,15 @@
     "message": "don't show the stash"
   },
   "whenStashingFromMenu": {
+    "message": "When stashing tabs from the context menu or address bar:"
+  },
+  "whenStashingFromMenuChrome": {
     "message": "When stashing tabs from the context menu or toolbar button:"
   },
   "showStashInSidebar": {
+    "message": "Show the stash in the sidebar"
+  },
+  "showStashInSidePanel": {
     "message": "Show the stash in the side panel"
   },
   "showStashInTab": {
@@ -133,6 +145,9 @@
   },
   "tabMemoryTitle": {
     "message": "Tab and Memory Management (This Browser)"
+  },
+  "tabHidingUnsupported": {
+    "message": "Chrome does not support hiding tabs, so stashed tabs are closed."
   },
   "onceTabStashed": {
     "message": "Once a tab has been stashed:"
@@ -249,7 +264,7 @@
     "message": "What's New"
   },
   "whatsNewNotification": {
-    "message": "Tab Stash $1 now supports native tab groups. See what else is new!"
+    "message": "Tab Stash $1 now supports Firefox's native tab groups. See what else is new!"
   },
   "whatsNewNotificationFixes": {
     "message": "Tab Stash $1 improves stability and/or performance. See what's new!"
@@ -702,6 +717,9 @@
     "message": "What would you like to see when you click the toolbar button?"
   },
   "setupShowSidebar": {
+    "message": "Show my stashed tabs in the sidebar"
+  },
+  "setupShowSidePanel": {
     "message": "Show my stashed tabs in the side panel"
   },
   "setupShowTab": {
@@ -720,6 +738,9 @@
     "message": "Choose a different \"Save...\" option to enable this"
   },
   "setupAddressBarContextStash": {
+    "message": "If you stash a tab using the address bar or context menu, what do you want to see?"
+  },
+  "setupToolbarContextStash": {
     "message": "If you stash a tab using the toolbar button or context menu, what do you want to see?"
   },
   "setupAllSetNote": {
@@ -815,9 +836,6 @@
   "openSelectedIntoNewTabGroupTooltip_other": {
     "message": "Open $1 selected items into a new tab group (hold $2 to copy)"
   },
-  "openSidePanelCommandDescription": {
-    "message": "Open Tab Stash side panel"
-  },
   "whenRestoringGroups": {
     "message": "When restoring a stashed group:"
   },
@@ -846,6 +864,9 @@
     "message": "Show Stashed Tabs"
   },
   "showStashedTabsInSidebarMenu": {
+    "message": "Show Stashed Tabs in Sidebar"
+  },
+  "showStashedTabsInSidePanelMenu": {
     "message": "Show Stashed Tabs in Side Panel"
   },
   "stashTabsMenu": {
@@ -931,9 +952,6 @@
   },
   "hiding": {
     "message": "Hiding"
-  },
-  "resetButton": {
-    "message": "Reset"
   },
   "importingTabs": {
     "message": "Importing tabs..."

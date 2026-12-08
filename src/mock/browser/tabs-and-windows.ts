@@ -9,6 +9,7 @@ import {
 
 import {later} from "../../util/index.js";
 import * as events from "../events.js";
+import {isChrome} from "./mode.js";
 
 type Window = Omit<W.Window, "id" | "tabs"> & {id: number; tabs: Tab[]};
 type Tab = Omit<T.Tab, "id" | "windowId"> & {id: number; windowId: number};
@@ -560,6 +561,16 @@ class MockTabs implements T.Static {
   /* c8 ignore stop */
 
   async create(options: T.CreateCreatePropertiesType): Promise<T.Tab> {
+    if (isChrome()) {
+      // Chrome's tabs.create() rejects these keys/flags outright.
+      if ("cookieStoreId" in (options as any)) {
+        throw new Error("cookieStoreId is not supported in Chrome");
+      }
+      if (options.discarded) {
+        throw new Error("Creating discarded tabs is not supported in Chrome");
+      }
+    }
+
     /* c8 ignore next 3 -- not implemented */
     let windowId = options.windowId;
     windowId ??= this._state.windows.find(w => w?.focused)?.id;
@@ -750,7 +761,7 @@ class MockTabs implements T.Static {
     }
     if (options.pinned !== undefined && options.pinned !== tab.pinned) {
       // Pinning/unpinning moves the tab to the boundary between pinned and
-      // unpinned tabs, just like in real browsers.
+      // unpinned tabs, just like in real Firefox.
       const win = this._state.win(tab.windowId);
       const oldIndex = tab.index;
       win.tabs.splice(oldIndex, 1);
@@ -1170,7 +1181,7 @@ class MockTabs implements T.Static {
         throw new Error(`createProperties cannot be set when groupId is set`);
       }
 
-      // Moving into an existing group. Browsers have some rather unhinged (but
+      // Moving into an existing group. Firefox has some rather unhinged (but
       // intuitive for users) behavior:
       //
       // - Tabs in different windows -> end of group
@@ -1505,7 +1516,7 @@ class MockTabGroups implements G.Static {
         );
       }
     } else {
-      // Some browsers send events backwards (last tab
+      // idk why firefox does this, but it sends events backwards (last tab
       // first) for tabs moving forward in the window
       if (fromStartIndex < toIndex) {
         let oldIndex = fromEndIndex - 1;
@@ -1609,6 +1620,11 @@ export default (() => {
       exports.tabGroups = new MockTabGroups(state);
       (<any>globalThis).browser.windows = exports.windows;
       (<any>globalThis).browser.tabs = exports.tabs;
+      if (isChrome()) {
+        // Chrome has no tab-hiding APIs.
+        (<any>exports.tabs).hide = undefined;
+        (<any>exports.tabs).show = undefined;
+      }
       (<any>globalThis).browser.tabGroups = exports.tabGroups;
     },
 

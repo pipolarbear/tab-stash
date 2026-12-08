@@ -5,19 +5,32 @@
 Only the latest release is supported (regardless of distribution channel).
 Supported distribution channels include:
 
-- The official listing on the [Chrome Web Store][cws].
+- The **upstream Firefox release** on [addons.mozilla.org][amo], maintained by
+  Josh Berry.
+
+- The **Chrome, Edge, and Brave release** of this fork on the
+  [Chrome Web Store][cws].
+
+- **Firefox and Chrome builds of this fork** from
+  [pipolarbear/tab-stash][repo].
 
 - Re-packaged/re-distributed copies of the latest version are supported, so long
   as they are not patched and were built following the "release version" build
   instructions in the README file.
 
-[cws]: https://chromewebstore.google.com/
+[amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
+[cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
+[repo]: https://github.com/pipolarbear/tab-stash
 
 ## Reporting a Vulnerability
 
-Vulnerabilities may be reported in confidence via email to
-`tab-stash@condordes.net`. Please put `[Tab Stash Security]` (including the
-brackets) at the beginning of the subject.
+Vulnerabilities in this fork may be reported in confidence via GitHub's private
+vulnerability reporting:
+
+<https://github.com/pipolarbear/tab-stash/security/advisories/new>
+
+For vulnerabilities in the upstream Firefox release, please use the upstream
+project's reporting channels.
 
 When reporting a vulnerability, please provide as much detail as possible, and
 include steps to reproduce the issue (just as if you were filing a normal bug

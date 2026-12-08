@@ -18,8 +18,10 @@ to keep track of yet another account.
 ## Features
 
 - Stash all your open tabs with the Tab Stash toolbar button (if configured), or
-  individual tabs from the page context menu
-- View your stash in the Chrome side panel, a popup, or a full-browser tab view
+  individual tabs with a button in the address bar (Firefox) or from the page
+  context menu (Chrome)
+- View your stash in the Firefox sidebar or Chrome side panel, a popup, or a
+  full-browser tab view
 - Restore individual tabs, or whole groups of tabs, with a single click
 - Search your stash with the quick-search bar
 - Organize your stash into groups and sub-groups
@@ -31,6 +33,8 @@ to keep track of yet another account.
 
 ## Want to give it a try?
 
-Install Tab Stash from the [Chrome Web Store]!
+Install the upstream Tab Stash for [Firefox from Mozilla Add-Ons][amo], or this
+fork for [Chrome, Edge, or Brave from the Chrome Web Store][cws]!
 
-[Chrome Web Store]: https://chromewebstore.google.com/
+[amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
+[cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm

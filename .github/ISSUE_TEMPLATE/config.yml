@@ -1,1 +1,6 @@
 blank_issues_enabled: false
+
+contact_links:
+  - name: Tab Stash support and issue tracker (upstream)
+    url: https://github.com/josh-berry/tab-stash/issues/new/choose
+    about: This fork tracks bugs, feature requests, and support in the upstream Tab Stash repository.

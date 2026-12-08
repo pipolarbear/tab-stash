@@ -1,5 +1,7 @@
 import {expect} from "chai";
 
+import * as mock_browser from "../mock/browser/index.js";
+import {setMockBrowser, type MockBrowser} from "../mock/browser/mode.js";
 import storage_mock from "../mock/browser/storage.js";
 import * as events from "../mock/events.js";
 import type {BookmarkFixture, TabFixture} from "./fixtures.testlib.js";
@@ -33,7 +35,19 @@ export interface ModelTestEnv {
   model: M.Model;
 }
 
-export async function setupModelTestEnv(): Promise<ModelTestEnv> {
+export async function setupModelTestEnv(
+  options: {browser?: MockBrowser} = {},
+): Promise<ModelTestEnv> {
+  const browser_mode = options.browser ?? "firefox";
+  setMockBrowser(browser_mode);
+
+  // Re-create the browser mocks for the selected mode: the root beforeEach has
+  // already installed them in the default (Firefox) shape.
+  mock_browser.tabs_and_windows.reset();
+  mock_browser.sessions.reset();
+  mock_browser.containers.reset();
+  mock_browser.runtime.reset();
+
   let tabs: TabFixture["tabs"];
   let groups: TabFixture["groups"];
   let windows: TabFixture["windows"];
@@ -69,6 +83,7 @@ export async function setupModelTestEnv(): Promise<ModelTestEnv> {
   const tab_model = await M.Tabs.Model.from_browser();
   const bm_model = await M.Bookmarks.Model.from_browser(STASH_ROOT_NAME);
   model = new M.Model({
+    browser_settings: await M.BrowserSettings.Model.live(),
     options: new M.Options.Model({
       sync: await stored_object_factory.get("sync", "test_options", SYNC_DEF),
       local: await stored_object_factory.get(
@@ -78,6 +93,7 @@ export async function setupModelTestEnv(): Promise<ModelTestEnv> {
       ),
     }),
     tabs: tab_model,
+    containers: await M.Containers.Model.from_browser(),
     bookmarks: bm_model,
     deleted_items: new M.DeletedItems.Model(deleted_items),
     favicons: new M.Favicons.Model(new KVSCache(favicons)),

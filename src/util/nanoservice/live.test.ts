@@ -372,7 +372,7 @@ describe("util/nanoservice", function () {
         /* c8 ignore next */ throw "unreachable";
       } catch (e: any) {
         // A failed send is surfaced as a retryable disconnection error so
-        // that clients can reconnect and re-send.
+        // clients can reconnect and re-send.
         expect(e).to.be.instanceOf(M.NanoDisconnectedError);
       }
 
@@ -397,8 +397,8 @@ describe("util/nanoservice", function () {
       await events.next("browser.runtime.onConnect");
       expect(count).to.equal(0);
 
-      // The client should be told the connection was refused, so that it can
-      // retry (e.g. against a service that is still starting up).
+      // The client should be told the connection was refused, so it can retry
+      // (e.g. against a service that is still starting up).
       expect(await events.next("browser.runtime.onDisconnect")).not.to.be
         .undefined;
       expect((client as any).error ?? client).to.exist;

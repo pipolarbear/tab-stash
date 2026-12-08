@@ -2,31 +2,40 @@ name: test-release-build
 
 on:
   push:
-    branches:
-      - master
+    branches: [master, cross-browser]
   pull_request:
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v1
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24.x
-      - name: Install Dependencies
-        run: sh ./install-deps.sh
-      - name: Make a Temporary Version Number (if needed)
+          cache: npm
+
+      - name: Install system dependencies
         run: |
-          if [ -z "$(git tag --points-at=HEAD)" ]; then
-            node -e "x=`cat assets/manifest.json`; x.version='9999.99.9999'; console.log(JSON.stringify(x))" >assets/manifest.json.new
-            mv assets/manifest.json.new assets/manifest.json
-            make fix-style
-            git config --global user.name "GitHub Actions"
-            git config --global user.email "nobody@example.com"
-            git commit -m 'Make a temporary version number' assets/manifest.json
-          fi
-      - name: Try Building Release Artifacts
-        run: make rel
+          sudo apt-get update
+          sudo apt-get install -y imagemagick zip
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Package Firefox
+        run: npm run package:firefox
+
+      - name: Package Chrome
+        run: npm run package:chrome
+
+      - name: Check built manifests
+        run: npm run check:built-manifests
+
+      - name: Upload release zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zips
+          path: releases/*.zip

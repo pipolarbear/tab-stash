@@ -72,7 +72,7 @@ would.
 
 Tab Stash requests the following permissions, for the following purposes only:
 
-- `tabs`, `windows`, `tabGroups` — to read and organize your open tabs.
+- `tabs`, `tabGroups` — to read and organize your open tabs.
 - `bookmarks` — to save and restore your stashed tabs.
 - `storage`, `unlimitedStorage` — to store settings and the deleted-items
   history.
