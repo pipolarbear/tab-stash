@@ -2,7 +2,6 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "3.5.1",
   "description": "__MSG_extensionDescription__",
   "homepage_url": "https://github.com/pipolarbear/tab-stash",
   "minimum_chrome_version": "127",

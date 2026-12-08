@@ -17,12 +17,28 @@ npm run build:firefox    # -> dist/firefox
 npm run build:chrome     # -> dist/chrome
 npm run check:manifests  # validate both manifests
 npm run check:i18n
+npm run check:built-manifests  # after a build; verifies injected versions
 npm test
 npm run typecheck
 ```
 
 Load `dist/firefox` via `about:debugging` → "Load Temporary Add-on", and
 `dist/chrome` via `chrome://extensions` → Developer mode → "Load unpacked".
+
+### Versioning
+
+`package.json.version` is the single source of truth. Both source manifests
+omit `version`; `scripts/build.mjs` injects the package version into each built
+`manifest.json`. `npm run check:manifests` validates the version against the
+cross-browser rules (1–4 dot-separated integers, each 0–65535, no leading
+zeros) and rejects a `version` field in either source manifest, while
+`npm run check:built-manifests` confirms the built manifests match
+`package.json`. Release zips are named with the version (e.g.
+`releases/tab-stash-firefox-3.5.1.zip`).
+
+This is a deliberate deviation from upstream, which uses
+`assets/manifest.json.version` as the release-tag source. Bump the version only
+in `package.json` (e.g. `npm version 3.6.0 --no-git-tag-version`).
 
 ## Capability matrix
 
@@ -200,6 +216,9 @@ source credit.
 - Manifests: keep `assets/manifest.json` (Firefox) and
   `assets/manifest.chrome.json` in sync for shared fields; run
   `npm run check:manifests`.
+- Versioning: upstream bumps `assets/manifest.json.version`; keep both source
+  manifests version-less and move any upstream version bump into
+  `package.json.version` (the build injects it into both manifests).
 - Keep locale message names within Chrome's allowed characters
   (`[A-Za-z0-9_@]`); plurals use `_one`/`_other`, not `$one`/`$other`, which
   Chrome rejects at load time. Note that `check:manifests` only validates

@@ -31,6 +31,9 @@ jobs:
       - name: Package Chrome
         run: npm run package:chrome
 
+      - name: Check built manifests
+        run: npm run check:built-manifests
+
       - name: Upload release zips
         uses: actions/upload-artifact@v4
         with:

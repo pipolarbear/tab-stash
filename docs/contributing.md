@@ -121,6 +121,7 @@ Here's how to get a build with your changes loaded into Firefox and/or Chrome:
    run the relevant checks:
    - `npm run check:i18n`
    - `npm run check:manifests`
+   - `npm run check:built-manifests` (after building both targets)
    - `npm run build:firefox && npm run lint:firefox`
    - `npm run build:firefox && npm run test:smoke:firefox`
    - `npm run build:chrome && npm run test:smoke:chrome`
@@ -138,11 +139,13 @@ Here's how to get a build with your changes loaded into Firefox and/or Chrome:
 During the build, a few different types of source files are combined to produce
 the final Tab Stash extension. Let's go on a quick tour:
 
-1. Files in `assets/` are copied directly into the extension unchanged.
+1. Files in `assets/` provide locale data and the platform manifests.
    1. `manifest.json` (Firefox) and `manifest.chrome.json` (Chrome) describe
       the extension to each browser. These are the place to start to understand
       how the browser interacts with Tab Stash; shared fields are kept in sync
-      by `npm run check:manifests`.
+      by `npm run check:manifests`. The source manifests are templates: they
+      omit `version`, which the build injects from `package.json` (the single
+      source of truth). Bump the version there, not in the manifests.
 
 2. `icons/` contains the SVG icons used throughout the Tab Stash UI. Icons are
    always expected to be monochromatic, and will be re-colored during the build

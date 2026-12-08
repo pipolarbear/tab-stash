@@ -51,13 +51,22 @@ toolbar icons. A UNIX-like system (macOS or Linux) is recommended.
    - `dist/chrome`: The unpacked Chrome extension (Manifest V3)
 
    - `npm run package:firefox` / `npm run package:chrome`: Zipped release
-     packages in `releases/`
+     packages in `releases/`, named with the version (e.g.
+     `tab-stash-firefox-3.5.1.zip`)
+
+The extension version is defined once, in `package.json`. The source manifests
+(`assets/manifest.json` and `assets/manifest.chrome.json`) are version-less
+templates; the build injects the `package.json` version into each built
+`manifest.json`. Bump it with `npm version x.y.z --no-git-tag-version`, then
+`npm run check:built-manifests` after a build to verify both artifacts.
 
 Other useful commands:
 
 - `npm test` — unit tests (Node + mock browser)
 - `npm run typecheck` — TypeScript type-check
 - `npm run check:i18n` / `npm run check:manifests` — locale/manifest validation
+- `npm run check:built-manifests` — verify built manifests match
+  `package.json` (run after a build)
 - `npm run test:smoke:chrome` — real-Chromium smoke test (needs a display;
   use `xvfb-run -a` on headless CI)
 - `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)

@@ -19,6 +19,8 @@ import {join, resolve} from "node:path";
 
 import less from "less";
 
+import {assertPackageVersion} from "./version.mjs";
+
 const ROOT = resolve(import.meta.dirname, "..");
 const rel = p => join(ROOT, p);
 
@@ -87,15 +89,24 @@ async function buildTarget(target) {
   vite("vite.config.html.ts", env);
   vite("vite.config.lib.ts", env);
 
-  // 4. Static assets: locales + the target manifest.
+  // 4. Static assets: locales + the target manifest.  The source manifests
+  //    omit `version`; package.json is the single source of truth, so inject it
+  //    into the built manifest.
   cpSync(rel("assets/_locales"), join(dist, "_locales"), {recursive: true});
-  cpSync(
-    rel(
-      target === "firefox"
-        ? "assets/manifest.json"
-        : "assets/manifest.chrome.json",
+  const version = assertPackageVersion(ROOT);
+  const manifest = JSON.parse(
+    readFileSync(
+      rel(
+        target === "firefox"
+          ? "assets/manifest.json"
+          : "assets/manifest.chrome.json",
+      ),
+      "utf8",
     ),
+  );
+  writeFileSync(
     join(dist, "manifest.json"),
+    JSON.stringify({...manifest, version}, null, 2) + "\n",
   );
 
   // 5. Icons.

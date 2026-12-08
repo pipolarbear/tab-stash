@@ -1,6 +1,6 @@
 {
   "name": "tab-stash",
-  "version": "0.1.0",
+  "version": "3.5.1",
   "description": "Tab Stash",
   "author": "Joshua J. Berry <des@voidborn.io>",
   "repository": "https://github.com/josh-berry/tab-stash",
@@ -51,10 +51,11 @@
     "lint:fix": "prettier --write .",
     "check:i18n": "node check-i18n.js",
     "check:manifests": "node scripts/check-manifests.mjs",
+    "check:built-manifests": "node scripts/check-manifests.mjs --built",
     "test:smoke:chrome": "node scripts/smoke-chrome.mjs",
     "test:smoke:firefox": "node scripts/smoke-firefox.mjs",
     "lint:firefox": "web-ext lint -s dist/firefox",
-    "package:firefox": "npm run build:firefox && mkdir -p releases && cd dist/firefox && zip -r ../../releases/tab-stash-firefox.zip .",
-    "package:chrome": "npm run build:chrome && mkdir -p releases && cd dist/chrome && zip -r ../../releases/tab-stash-chrome.zip ."
+    "package:firefox": "npm run build:firefox && mkdir -p releases && cd dist/firefox && zip -r ../../releases/tab-stash-firefox-${npm_package_version}.zip .",
+    "package:chrome": "npm run build:chrome && mkdir -p releases && cd dist/chrome && zip -r ../../releases/tab-stash-chrome-${npm_package_version}.zip ."
   }
 }
