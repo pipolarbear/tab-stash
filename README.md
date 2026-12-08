@@ -1,7 +1,11 @@
 # Tab Stash
 
-[![ci](https://github.com/josh-berry/tab-stash/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/josh-berry/tab-stash/actions?query=branch%3Amaster+)
-[![codecov](https://codecov.io/gh/josh-berry/tab-stash/branch/master/graph/badge.svg)](https://codecov.io/gh/josh-berry/tab-stash)
+[![ci](https://github.com/pipolarbear/tab-stash/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/pipolarbear/tab-stash/actions?query=branch%3Amaster+)
+[![codecov](https://codecov.io/gh/pipolarbear/tab-stash/branch/master/graph/badge.svg)](https://codecov.io/gh/pipolarbear/tab-stash)
+
+This is the cross-browser fork of
+[Josh Berry's Tab Stash](https://github.com/josh-berry/tab-stash), maintained at
+[pipolarbear/tab-stash](https://github.com/pipolarbear/tab-stash).
 
 Can't keep all your tabs straight? Need to clear your plate, but want to come
 back to your tabs later?
