@@ -122,13 +122,12 @@ None of these have existing catalog keys (checked for `Select`, `Deselect`, `Sea
 
 ## 6. Options + import task
 
-| Location                      | String                      | Shown as                                                                                                                                                                        |
-| ----------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options/feature-flag.vue:21` | `Reset`                     | button label in the `FeatureFlag` component. Caveat: the component is registered in `options/index.vue` but not rendered anywhere today, so this is unreachable until it's used |
-| `tasks/import.ts:197`         | `Importing tabs...`         | status line in the import progress dialog (`ProgressDialog` → `progress-item.vue:7`)                                                                                            |
-| `tasks/import.ts:227`         | `Creating stash folders...` | child-task status in the same dialog                                                                                                                                            |
-| `tasks/import.ts:275`         | `Updating bookmarks...`     | child-task status in the same dialog                                                                                                                                            |
-| `tasks/siteinfo.ts:43`        | `Fetching site info...`     | child-task status in the same dialog (invoked from `import.ts:265`)                                                                                                             |
+| Location               | String                      | Shown as                                                                             |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------ |
+| `tasks/import.ts:197`  | `Importing tabs...`         | status line in the import progress dialog (`ProgressDialog` → `progress-item.vue:7`) |
+| `tasks/import.ts:227`  | `Creating stash folders...` | child-task status in the same dialog                                                 |
+| `tasks/import.ts:275`  | `Updating bookmarks...`     | child-task status in the same dialog                                                 |
+| `tasks/siteinfo.ts:43` | `Fetching site info...`     | child-task status in the same dialog (invoked from `import.ts:265`)                  |
 
 The established pattern for these is already localized — `stash-list/index.vue:511,519`
 does `tm.status = $t("fetchingIconsDomain")` — and `$t` is importable in `.ts` via

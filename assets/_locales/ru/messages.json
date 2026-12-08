@@ -1061,9 +1061,6 @@
   "hiding": {
     "message": "Скрытие"
   },
-  "resetButton": {
-    "message": "Сбросить"
-  },
   "importingTabs": {
     "message": "Импорт вкладок..."
   },

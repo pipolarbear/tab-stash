@@ -494,7 +494,6 @@ import {required, $t} from "../util/index.js";
 import {logErrorsFrom} from "../util/oops.js";
 
 import OopsNotification from "../components/oops-notification.vue";
-import FeatureFlag from "./feature-flag.vue";
 
 function prop<
   M extends Options.SyncModel | Options.LocalModel,
@@ -527,7 +526,7 @@ function options(model: Options.Model): {
 }
 
 export default defineComponent({
-  components: {FeatureFlag, OopsNotification},
+  components: {OopsNotification},
 
   props: {
     model: required(Object as PropType<Options.Model>),
