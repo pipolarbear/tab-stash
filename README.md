@@ -63,6 +63,9 @@ Other useful commands:
 - `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)
 - `npm run lint:firefox` — `web-ext lint` on `dist/firefox`
 
+If you use [`just`](https://github.com/casey/just), the same tasks are available
+as `just dev`, `just dist`, `just check`, `just smoke`, and `just package`.
+
 ## Want to help out?
 
 If you're interested in contributing to Tab Stash, be sure to read [the
