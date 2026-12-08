@@ -189,6 +189,40 @@ describe("platform", () => {
       expect(sent).to.deep.equal([{type: CLOSE_SIDE_PANEL_MSG}]);
     });
 
+    it("sends the self-close message before the panel finishes opening", async () => {
+      let resolveOpen!: () => void;
+      const openPromise = new Promise<void>(res => {
+        resolveOpen = res;
+      });
+      const opened: any[] = [];
+      const sent: any[] = [];
+      const p = createChromePlatform(
+        chromeApi({
+          sidePanel: {
+            open: (o: any) => {
+              opened.push(o);
+              return openPromise;
+            },
+          },
+          browser: {
+            tabs: {},
+            tabGroups: {},
+            windows: {getLastFocused: async () => ({id: 9})},
+            runtime: {sendMessage: async (m: any) => sent.push(m)},
+          },
+        }),
+      );
+
+      const togglePromise = p.sideUi.toggle(5);
+      await new Promise(r => setTimeout(r, 0));
+
+      expect(opened).to.deep.equal([{windowId: 5}]);
+      expect(sent).to.deep.equal([{type: CLOSE_SIDE_PANEL_MSG}]);
+
+      resolveOpen();
+      await togglePromise;
+    });
+
     it("provides Chrome menu contexts", () => {
       const p = createChromePlatform(chromeApi());
       expect(p.menus.groups).to.deep.equal([

@@ -48,10 +48,13 @@ export function createChromePlatform(api: any = defaultChromeApi()): Platform {
       open,
 
       async toggle(windowId?: number) {
-        // Chrome has no toggle()/isOpen().  open() is a no-op if the panel is
-        // already open, then we ask the panel to close itself; if the panel was
-        // closed there is no receiver, so the freshly-opened panel stays open.
-        await open(windowId);
+        // Chrome has no toggle()/isOpen().  Call open() WITHOUT awaiting: if the
+        // panel was closed, the self-close message must be sent before the
+        // panel loads (so there is no receiver and the newly-opened panel stays
+        // open); if it was already open, the message closes it.  Awaiting
+        // open() would let the panel load first and it would always close
+        // itself immediately.
+        open(windowId).catch(console.log);
         b.runtime.sendMessage({type: CLOSE_SIDE_PANEL_MSG}).catch(() => {});
       },
 

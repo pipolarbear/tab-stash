@@ -2,6 +2,7 @@
 
 import browser from "webextension-polyfill";
 
+import {setupMenus, type MenuLabels} from "./background/menus.js";
 import {copyIf, type Model} from "./model/index.js";
 import type {ShowWhatOpt, StashWhatOpt} from "./model/options.js";
 import type {Tab} from "./model/tabs.js";
@@ -36,88 +37,49 @@ const modelReady: Promise<Model> = service_model();
 // Menus
 // ---------------------------------------------------------------------------
 
-function menu(idPrefix: string, def: string[][]) {
-  const group = platform.menus.groups.find(g => g.idPrefix === idPrefix);
-  if (!group) return; // this platform doesn't expose this menu group
-
-  // Only create menus in contexts this browser understands.
-  const allowed_ctxs = Object.values(
-    (<any>browser.contextMenus).ContextType || [
-      "all",
-      "page",
-      "frame",
-      "selection",
-      "link",
-      "editable",
-      "image",
-      "video",
-      "audio",
-      "browser_action",
-      "page_action",
-      "action",
-      "tab",
-      "tools_menu",
-    ],
-  );
-  const contexts = group.contexts.filter(x => allowed_ctxs.includes(x));
-
-  let sep_count = 0;
-  for (const [id, title] of def) {
-    if (id) {
-      browser.contextMenus.create({contexts, title, id: idPrefix + id});
-    } else {
-      // MV3 requires every context-menu item (including separators) to have an
-      // explicit id.
-      browser.contextMenus.create({
-        contexts,
-        type: "separator",
-        enabled: false,
-        id: `${idPrefix}sep${sep_count++}`,
-      });
-    }
-  }
-}
-
 const has_side_ui = platform.capabilities.sideUi !== null;
-const SHOW_TAB_NAME = showStashedTabsMenuLabel();
-const SHOW_SIDE_ITEM = has_side_ui
-  ? ["show_side_ui", showSideUiMenuLabel()]
-  : undefined;
-const show_side_item = SHOW_SIDE_ITEM ? [SHOW_SIDE_ITEM] : [];
 
-menu("1:", [
-  ["show_tab", SHOW_TAB_NAME],
-  ...show_side_item,
-  ["", ""],
-  ["stash_all", $t("stashTabsMenu")],
-  ["stash_pinned", $t("stashPinnedTabsMenu")],
-  ["stash_one", $t("stashThisTabMenu")],
-  ["stash_one_newgroup", $t("stashThisTabToNewGroupMenu")],
-  ["", ""],
-  ["copy_all", $t("copyTabsToStashMenu")],
-  ["copy_one", $t("copyThisTabToStashMenu")],
-  ["", ""],
-  ["options", $t("optionsMenu")],
-]);
+const menu_labels: MenuLabels = {
+  showTab: showStashedTabsMenuLabel(),
+  showSideUi: has_side_ui ? showSideUiMenuLabel() : "",
+  stashAll: $t("stashTabsMenu"),
+  stashPinned: $t("stashPinnedTabsMenu"),
+  stashOne: $t("stashThisTabMenu"),
+  stashOneNewGroup: $t("stashThisTabToNewGroupMenu"),
+  copyAll: $t("copyTabsToStashMenu"),
+  copyOne: $t("copyThisTabToStashMenu"),
+  options: $t("optionsMenu"),
+};
 
-// These should only have like 6 items each
-menu("2:", [
-  ["show_tab", SHOW_TAB_NAME],
-  ...show_side_item,
-  ["", ""],
-  ["stash_all", $t("stashTabsMenu")],
-  ["stash_pinned", $t("stashPinnedTabsMenu")],
-  ["copy_all", $t("copyTabsToStashMenu")],
-]);
+// Only create menus in contexts this browser understands.
+const allowed_contexts = Object.values(
+  (<any>browser.contextMenus).ContextType || [
+    "all",
+    "page",
+    "frame",
+    "selection",
+    "link",
+    "editable",
+    "image",
+    "video",
+    "audio",
+    "browser_action",
+    "page_action",
+    "action",
+    "tab",
+    "tools_menu",
+  ],
+).map(String);
 
-menu("3:", [
-  ["show_tab", SHOW_TAB_NAME],
-  ...show_side_item,
-  ["", ""],
-  ["stash_one", $t("stashThisTabMenu")],
-  ["stash_one_newgroup", $t("stashThisTabToNewGroupMenu")],
-  ["copy_one", $t("copyThisTabToStashMenu")],
-]);
+// Menu creation is async (it clears stale MV3 worker-restart leftovers first);
+// it is not an event listener, so it does not need to be synchronous.
+setupMenus({
+  contextMenus: browser.contextMenus,
+  groups: platform.menus.groups,
+  labels: menu_labels,
+  hasSideUi: has_side_ui,
+  allowedContexts: allowed_contexts,
+}).catch(console.error);
 
 // ---------------------------------------------------------------------------
 // Command handlers (constructed once the model is available)
