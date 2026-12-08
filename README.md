@@ -27,9 +27,9 @@ differences, and test matrix.
 
 ## Want to give it a try?
 
-- **Firefox:** install [Tab Stash from Mozilla Add-Ons][amo], or build this
-  branch (`dist/firefox`).
-- **Chrome / Edge / Brave:** build this branch (`dist/chrome`), or install from
+- **Firefox:** install the upstream Tab Stash from [Mozilla Add-Ons][amo], or
+  build this fork (`dist/firefox`).
+- **Chrome / Edge / Brave:** build this fork (`dist/chrome`), or install from
   the [Chrome Web Store][cws].
 
 [amo]: https://addons.mozilla.org/firefox/addon/tab-stash/

@@ -33,8 +33,8 @@ to keep track of yet another account.
 
 ## Want to give it a try?
 
-Install Tab Stash for [Firefox from Mozilla Add-Ons][amo], or for
-[Chrome, Edge, or Brave from the Chrome Web Store][cws]!
+Install the upstream Tab Stash for [Firefox from Mozilla Add-Ons][amo], or this
+fork for [Chrome, Edge, or Brave from the Chrome Web Store][cws]!
 
 [amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
 [cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
