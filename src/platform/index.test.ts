@@ -170,6 +170,33 @@ describe("platform", () => {
       expect(opened).to.deep.equal([{windowId: 11}]);
     });
 
+    it("calls sidePanel.open synchronously when a window id is given", async () => {
+      let called = false;
+      const p = createChromePlatform(
+        chromeApi({
+          sidePanel: {
+            open: (_o: any) => {
+              called = true;
+              return Promise.resolve();
+            },
+          },
+          browser: {
+            tabs: {},
+            tabGroups: {},
+            windows: {getLastFocused: async () => ({id: 9})},
+            runtime: {sendMessage: async () => {}},
+          },
+        }),
+      );
+
+      const promise = p.sideUi.open(7);
+      // Must be called before the first await; otherwise Chrome can lose the
+      // user gesture.
+      expect(called).to.equal(true);
+      await promise;
+      expect(called).to.equal(true);
+    });
+
     it("toggles by opening then messaging the panel to close itself", async () => {
       const opened: any[] = [];
       const sent: any[] = [];

@@ -23,11 +23,24 @@ export function createChromePlatform(api: any = defaultChromeApi()): Platform {
     }
   }
 
-  async function open(windowId?: number): Promise<void> {
-    if (!sidePanel) return;
-    const w = await resolveWindowId(windowId);
-    if (w === undefined) return;
-    await sidePanel.open({windowId: w});
+  function open(windowId?: number): Promise<void> {
+    if (!sidePanel) return Promise.resolve();
+
+    // Chrome requires sidePanel.open() to be called within the user gesture.
+    // Call it synchronously when we already know the window; an await (even of
+    // an already-resolved promise) before the call can lose the gesture.
+    if (windowId !== undefined) return sidePanel.open({windowId});
+
+    return b.windows
+      .getLastFocused({populate: false})
+      .catch((e: any) => {
+        console.log("open_side_panel: no focused window", e);
+        return undefined;
+      })
+      .then((w: any) =>
+        w?.id === undefined ? undefined : sidePanel.open({windowId: w.id}),
+      )
+      .then(() => undefined);
   }
 
   return {
