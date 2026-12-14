@@ -5,14 +5,14 @@
 Only the latest release is supported (regardless of distribution channel).
 Supported distribution channels include:
 
-- The **upstream Firefox release** on [addons.mozilla.org][amo], maintained by
-  Josh Berry.
-
 - The **Chrome, Edge, and Brave release** of this fork on the
   [Chrome Web Store][cws].
 
-- **Firefox and Chrome builds of this fork** from
+- **Chrome and Firefox builds of this fork** from
   [pipolarbear/tab-stash][repo].
+
+- The **upstream Firefox release** on [addons.mozilla.org][amo], maintained by
+  Josh Berry.
 
 - Re-packaged/re-distributed copies of the latest version are supported, so long
   as they are not patched and were built following the "release version" build

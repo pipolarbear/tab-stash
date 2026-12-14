@@ -3,9 +3,11 @@
 [![ci](https://github.com/pipolarbear/tab-stash/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/pipolarbear/tab-stash/actions?query=branch%3Amaster+)
 [![codecov](https://codecov.io/gh/pipolarbear/tab-stash/branch/master/graph/badge.svg)](https://codecov.io/gh/pipolarbear/tab-stash)
 
-This is the cross-browser fork of
+This is the cross-browser, Chrome-first fork of
 [Josh Berry's Tab Stash](https://github.com/josh-berry/tab-stash), maintained at
-[pipolarbear/tab-stash](https://github.com/pipolarbear/tab-stash).
+[pipolarbear/tab-stash](https://github.com/pipolarbear/tab-stash). Chrome-based
+browsers are the primary distribution target, with Firefox built from the same
+source tree.
 
 Can't keep all your tabs straight? Need to clear your plate, but want to come
 back to your tabs later?
@@ -20,19 +22,18 @@ restore just the tabs or groups you want.
 
 ## Browser support
 
-This branch builds both **Firefox** (Manifest V2) and **Chrome-based browsers**
-(Chrome, Edge, Brave; Manifest V3) from one source tree. See
+This branch is cross-browser, with **Chrome-based browsers** (Chrome, Edge,
+Brave; Manifest V3) as the primary target and **Firefox** (Manifest V2) as a
+secondary target built from the same source tree. See
 [`CROSS_BROWSER.md`](CROSS_BROWSER.md) for the capability matrix, UI/UX
 differences, and test matrix.
 
 ## Want to give it a try?
 
-- **Firefox:** install the upstream Tab Stash from [Mozilla Add-Ons][amo], or
-  build this fork (`dist/firefox`).
-- **Chrome / Edge / Brave:** build this fork (`dist/chrome`), or install from
-  the [Chrome Web Store][cws].
+- **Chrome / Edge / Brave:** install from the [Chrome Web Store][cws], or build
+  this fork (`dist/chrome`).
+- **Firefox:** build this fork from source (`dist/firefox`).
 
-[amo]: https://addons.mozilla.org/firefox/addon/tab-stash/
 [cws]: https://chromewebstore.google.com/detail/tab-stash/fakddjldnffiehnchicepjfkeaoipecm
 
 ## Build and Packaging Instructions
@@ -44,19 +45,19 @@ toolbar icons. A UNIX-like system (macOS or Linux) is recommended.
 1. Install dependencies: `npm install`.
 
 2. **To build a debug/development version:** Run `npm run build:dev` (both
-   targets), or `npm run build:firefox:dev` / `npm run build:chrome:dev` for
+   targets), or `npm run build:chrome:dev` / `npm run build:firefox:dev` for
    one target.
 
 3. **To build a release version:** Run `npm run build` (both targets).
 
 4. You'll get the following artifacts:
-   - `dist/firefox`: The unpacked Firefox extension (Manifest V2)
-
    - `dist/chrome`: The unpacked Chrome extension (Manifest V3)
 
-   - `npm run package:firefox` / `npm run package:chrome`: Zipped release
+   - `dist/firefox`: The unpacked Firefox extension (Manifest V2)
+
+   - `npm run package:chrome` / `npm run package:firefox`: Zipped release
      packages in `releases/`, named with the version (e.g.
-     `tab-stash-firefox-3.5.1.zip`)
+     `tab-stash-chrome-<version>.zip`)
 
 The extension version is defined once, in `package.json`. The source manifests
 (`assets/manifest.json` and `assets/manifest.chrome.json`) are version-less
@@ -73,8 +74,8 @@ Other useful commands:
   `package.json` (run after a build)
 - `npm run test:smoke:chrome` — real-Chromium smoke test (needs a display;
   use `xvfb-run -a` on headless CI)
-- `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)
 - `npm run lint:firefox` — `web-ext lint` on `dist/firefox`
+- `npm run test:smoke:firefox` — real-Firefox smoke test (WebDriver BiDi)
 
 If you use [`just`](https://github.com/casey/just), the same tasks are available
 as `just dev`, `just dist`, `just check`, `just smoke`, and `just package`.
@@ -94,7 +95,7 @@ You're more than welcome to do so according to the terms of the
 have a great experience on your platform. I do have a couple requests, though:
 
 - Please _only_ ship release packages that are built using `npm run build` (and
-  `npm run package:firefox` / `package:chrome`) per the instructions above.
+  `npm run package:chrome` / `package:firefox`) per the instructions above.
   Debug builds may cause performance problems or include other changes that make
   for a poor user experience.
 
